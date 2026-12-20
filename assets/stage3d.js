@@ -103,7 +103,7 @@ class StageAudio {
       const node = this.ctx.createMediaElementSource(this.el);
       this.an = this.ctx.createAnalyser();
       this.an.fftSize = 1024;
-      this.an.smoothingTimeConstant = 0.72;
+      this.an.smoothingTimeConstant = 0.5;
       node.connect(this.an);
       this.an.connect(this.ctx.destination);
       this.bins = new Uint8Array(this.an.frequencyBinCount);
@@ -214,7 +214,7 @@ export class Stage {
     this.modeOverride = null;
     this.mode = 'ambient';
     this.modeSince = 0;
-    this.lv = { bass: 0, mid: 0, high: 0, energy: 0, beat: 0, flash: 0, avgBass: 0, lastBeat: 0, beatCount: 0 };
+    this.lv = { bass: 0, mid: 0, high: 0, energy: 0, eLong: 0.6, beat: 0, flash: 0, fastBass: 0, lastBeat: 0, beatCount: 0 };
     this.t = 0;
     this.disposables = [];
     this.hover = null;
@@ -823,17 +823,21 @@ export class Stage {
     lv.bass = damp(lv.bass, b, b > lv.bass ? 30 : 8, dt);
     lv.mid = damp(lv.mid, mi, 10, dt);
     lv.high = damp(lv.high, h, 14, dt);
-    lv.avgBass = damp(lv.avgBass, b, 1.5, dt);
-    lv.energy = damp(lv.energy, b * 0.55 + mi * 0.45, 0.4, dt);
+    lv.fastBass = damp(lv.fastBass, b, 6, dt);
+    // short (~1 s) vs long (~16 s) energy: sections are judged relative to the track itself,
+    // so a mix that is loud throughout still has quieter and bigger moments
+    const e = b * 0.55 + mi * 0.45;
+    lv.energy = damp(lv.energy, e, 0.8, dt);
+    if (raw) lv.eLong = damp(lv.eLong, e, 0.06, dt);
     const minGap = 0.34; // flashes stay under 3 per second (photosensitivity)
-    if (b > lv.avgBass * 1.28 && b > 0.22 && this.t - lv.lastBeat > minGap) { lv.lastBeat = this.t; lv.beat = 1; lv.beatCount++; if (!this.reduced) lv.flash = 1; }
+    if (raw && b > lv.fastBass * 1.08 && b > 0.25 && this.t - lv.lastBeat > minGap) { lv.lastBeat = this.t; lv.beat = 1; lv.beatCount++; if (!this.reduced) lv.flash = 1; }
     lv.beat *= Math.exp(-dt * 6); lv.flash *= Math.exp(-dt * 9);
     // mode: manual override, else by energy with hysteresis and a minimum hold
     let want = this.modeOverride;
     if (!want) {
-      const e = lv.energy; want = this.mode;
+      const es = lv.energy, r = es / Math.max(lv.eLong, 0.05); want = this.mode;
       if (!raw) want = 'ambient';
-      else if (this.t - this.modeSince > 6) want = e > 0.5 ? 'peak' : e > 0.3 ? 'groove' : (this.cam.presetId === 'vocal' ? 'intimate' : 'ambient');
+      else if (this.t - this.modeSince > 6) want = r > 1.04 && es > 0.6 ? 'peak' : r > 0.93 && es > 0.3 ? 'groove' : (this.cam.presetId === 'vocal' ? 'intimate' : 'ambient');
     }
     if (want !== this.mode) { this.mode = want; this.modeSince = this.t; this.emit('mode', want); }
   }

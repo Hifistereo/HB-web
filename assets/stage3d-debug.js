@@ -1,5 +1,5 @@
 /* /3d/test/ only: the same stage plus a tuning panel (quality, effects, light modes, camera, local audio, gains). */
-import { start } from './stage3d.js?v=20261220a';
+import { start } from './stage3d.js?v=20261220b';
 
 let api = await start();
 window.henrix3d = api;
