@@ -756,7 +756,9 @@ export class Stage {
     this.cam.presetId = id;
     this.cam.tween = { from: this.camera.position.clone(), fromT: this.controls.target.clone(), to: p.pos.clone(), toT: p.tgt.clone(), t: 0, dur: this.reduced ? 0.01 : dur };
     this.cam.state = 'tween';
-    this.controls.enabled = false;
+    // controls stay live during tweens and the tour's hold shots: their 'start' event (any drag, pinch
+    // or wheel) cancels the scripted move and hands the camera to the user (see buildControls)
+    this.controls.enabled = true;
     this.emit('preset', id);
   }
   setAuto(on) {

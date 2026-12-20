@@ -1,5 +1,5 @@
 /* /3d/test/ only: the same stage plus a tuning panel (quality, effects, light modes, camera, local audio, gains). */
-import { start } from './stage3d.js?v=20261220c';
+import { start } from './stage3d.js?v=20261220d';
 
 // the panel works only once a stage exists: either right away, or after "show 3D anyway" in the
 // reduced-motion fallback (start() then resolves null and reports the forced stage via onStart)
