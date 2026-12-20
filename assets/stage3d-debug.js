@@ -1,8 +1,10 @@
 /* /3d/test/ only: the same stage plus a tuning panel (quality, effects, light modes, camera, local audio, gains). */
-import { start } from './stage3d.js?v=20261220b';
+import { start } from './stage3d.js?v=20261220c';
 
-let api = await start();
-window.henrix3d = api;
+// the panel works only once a stage exists: either right away, or after "show 3D anyway" in the
+// reduced-motion fallback (start() then resolves null and reports the forced stage via onStart)
+let api = null;
+const onStart = a => { api = a; window.henrix3d = a; bind(); };
 
 const panel = document.createElement('section');
 panel.className = 'dbg';
@@ -63,12 +65,12 @@ function bind() {
     $('#b-bass').style.width = `${Math.min(100, lv.bass * 100)}%`; $('#b-mid').style.width = `${Math.min(100, lv.mid * 100)}%`; $('#b-high').style.width = `${Math.min(100, lv.high * 100)}%`;
   });
 }
-bind();
 
 panel.addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b) return;
-  const st = api.stage;
   if (b.dataset.act === 'fold') fold(!panel.classList.contains('folded'));
+  if (!api) return;
+  const st = api.stage;
   if (b.dataset.light) st.setMode(b.dataset.light === 'auto' ? null : b.dataset.light);
   if (b.dataset.cam) { api.ui.setMode('explore'); st.goTo(b.dataset.cam); }
   if (b.dataset.act === 'copycam') { const p = st.camera.position, t = st.controls.target; navigator.clipboard?.writeText(`{ pos: V(${p.x.toFixed(2)}, ${p.y.toFixed(2)}, ${p.z.toFixed(2)}), tgt: V(${t.x.toFixed(2)}, ${t.y.toFixed(2)}, ${t.z.toFixed(2)}) }`); }
@@ -78,19 +80,25 @@ panel.addEventListener('click', async e => {
     // full teardown and rebuild: also exercises dispose()
     const audio = api.audio, keep = { toggles: { ...st.toggles }, params: { ...st.params }, override: st.modeOverride };
     api.ui.destroy(); st.dispose(); audio.listeners.clear();
-    api = await start({ tier: b.dataset.tier, audio, skipIntro: true });
-    window.henrix3d = api;
-    Object.assign(api.stage.params, keep.params); api.stage.setMode(keep.override);
-    bind();
+    await start({ tier: b.dataset.tier, audio, skipIntro: true, force: true, reducedMotion: st.reduced, onStart });
+    if (api && api.stage !== st) {
+      // onStart has bound the panel to the new stage; carry the tuning over
+      Object.assign(api.stage.params, keep.params); api.stage.setMode(keep.override);
+      $('#dbg-gain').value = keep.params.gain * 100; $('#dbg-bloom').value = keep.params.bloom * 100;
+    }
   }
 });
 panel.addEventListener('change', e => {
+  if (!api) return;
   const st = api.stage;
   if (e.target.dataset.tog) st.toggles[e.target.dataset.tog] = e.target.checked;
   if (e.target.id === 'dbg-file' && e.target.files[0]) { api.audio.setSrc(URL.createObjectURL(e.target.files[0])); api.audio.play(); }
 });
 panel.addEventListener('input', e => {
+  if (!api) return;
   const st = api.stage;
   if (e.target.id === 'dbg-gain') { st.params.gain = e.target.value / 100; $('#dbg-gain-o').textContent = st.params.gain.toFixed(2); }
   if (e.target.id === 'dbg-bloom') { st.params.bloom = e.target.value / 100; $('#dbg-bloom-o').textContent = st.params.bloom.toFixed(2); }
 });
+
+start({ onStart });

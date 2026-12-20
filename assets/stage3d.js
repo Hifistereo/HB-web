@@ -1001,6 +1001,8 @@ export function webglOK() {
 
 const fmt = s => (isFinite(s) ? `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}` : '0:00');
 
+// Resolves with the stage API, or null when a fallback is shown. opts.onStart(api) is called whenever a
+// stage comes up, including a later forced start from the reduced-motion fallback ("show 3D anyway").
 export async function start(opts = {}) {
   const $ = id => document.getElementById(id);
   const body = document.body;
@@ -1043,7 +1045,9 @@ export async function start(opts = {}) {
   const ui = wireUI(stage, audio, opts);
   if (enter) { enter.disabled = false; if (!opts.skipIntro) enter.focus({ preventScroll: true }); }
   if (opts.skipIntro) ui.enter(false);
-  return { stage, audio, ui, StageAudio, PRESETS, MODES };
+  const api = { stage, audio, ui, StageAudio, PRESETS, MODES };
+  opts.onStart?.(api);
+  return api;
 }
 
 function wireUI(stage, audio, opts) {
