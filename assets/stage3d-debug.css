@@ -1,0 +1,15 @@
+/* /3d/test/ tuning panel */
+.dbg{position:fixed;top:72px;left:12px;z-index:40;width:290px;max-height:calc(100dvh - 90px);overflow:auto;background:rgba(5,5,11,.88);border:1px solid rgba(242,241,248,.15);font:12px/1.4 ui-monospace,Menlo,monospace;color:#B9B8C8}
+.dbg header{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-bottom:1px solid rgba(242,241,248,.12);color:#F2F1F8;position:sticky;top:0;background:#05050B}
+.dbg.folded .dbg-body{display:none}
+.dbg-body{padding:6px 10px 10px}
+.dbg fieldset{border:0;border-top:1px solid rgba(242,241,248,.1);margin:8px 0 0;padding:6px 0 0}
+.dbg legend{color:#3DC6D9;padding:0 4px 0 0;text-transform:uppercase;letter-spacing:.1em;font-size:10px}
+.dbg button{font:inherit;color:#F2F1F8;background:#1C1D36;border:1px solid #3A3950;padding:4px 7px;margin:2px 2px 0 0;cursor:pointer}
+.dbg button[aria-pressed=true]{background:#3DC6D9;color:#0A0A14}
+.dbg label{display:block;margin-top:4px}
+.dbg input[type=range]{width:150px;vertical-align:middle}
+.dbg p{margin:4px 0 0}
+.dbg-bands i{display:block;height:4px;margin-top:3px;background:#D941C8;width:0}
+.dbg-bands i + i{background:#6A4FF6}.dbg-bands i + i + i{background:#3DC6D9}
+.dbg-file input{max-width:100%}
