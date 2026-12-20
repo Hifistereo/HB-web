@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; media-src 'self'; frame-src https://www.youtube-nocookie.com; connect-src 'self'; form-action 'self'; base-uri 'self'; object-src 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Henrix Band 3D stage — step inside the show and listen</title>
+<meta name="description" content="An interactive 3D concert stage by Henrix Band: lights, haze and live music. Explore the stage, meet the instruments and listen to the band play.">
+<link rel="canonical" href="https://henrix.lv/en/3d/">
+<link rel="alternate" hreflang="lv" href="https://henrix.lv/3d/">
+<link rel="alternate" hreflang="en" href="https://henrix.lv/en/3d/">
+<link rel="alternate" hreflang="x-default" href="https://henrix.lv/3d/">
+<meta name="robots" content="noindex, follow">
+<meta name="theme-color" content="#05050B">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="en_GB">
+<meta property="og:site_name" content="Henrix Band">
+<meta property="og:url" content="https://henrix.lv/en/3d/">
+<meta property="og:title" content="Henrix — Inside the Stage">
+<meta property="og:description" content="Step onto the Henrix Band 3D stage: lights, haze and live music. Explore the stage and listen to the band.">
+<meta property="og:image" content="https://henrix.lv/assets/img/og-image.jpg?v=2">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preload" as="font" type="font/woff2" href="/assets/fonts/BarlowCondensed-600-latin.woff2" crossorigin>
+<link rel="modulepreload" href="/assets/vendor/three-stage.min.js">
+<link rel="stylesheet" href="/assets/stage3d.css?v=20261220a">
+<script src="/assets/stage3d-boot.js?v=20261220a"></script>
+<script type="module" src="/assets/stage3d-main.js?v=20261220a"></script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {"@type": "WebPage", "@id": "https://henrix.lv/en/3d/#webpage", "url": "https://henrix.lv/en/3d/", "name": "Henrix Band 3D stage", "inLanguage": "en", "description": "An interactive 3D concert stage by Henrix Band with lights, haze and live music.", "isPartOf": {"@id": "https://henrix.lv/#website"}, "about": {"@id": "https://henrix.lv/#band"}}
+  ]
+}
+</script>
+</head>
+<body class="s3d" data-l-play="Play" data-l-pause="Pause" data-l-missing="Recording coming soon" data-l-lost="Restoring graphics…" data-l-video-title="Henrix Band promo video" data-l-hint-listen="The camera tours the stage by itself. Drag to take over." data-l-hint-explore="Drag to turn · scroll or pinch to zoom · click a glowing marker" data-l-hint-stage="Pick a spot on stage — the music keeps playing">
+<a class="skip" href="#saturs">Skip to content</a>
+
+<header class="s3d-hdr">
+  <a class="s3d-brand" href="/en/" aria-label="Henrix Band — home">Henri<span>x</span> Band</a>
+  <nav class="s3d-lang" aria-label="Valoda / Language"><a href="/3d/" hreflang="lv" lang="lv">LV</a><a href="/en/3d/" hreflang="en" lang="en" aria-current="page">EN</a></nav>
+  <a class="s3d-btn s3d-btn-primary s3d-hdr-cta" href="/en/#pieteikt">Check your date</a>
+</header>
+
+<div id="s3d-canvas-wrap" class="s3d-canvas-wrap"></div>
+
+<main id="saturs">
+  <section class="s3d-intro" id="intro" aria-labelledby="intro-h">
+    <p class="s3d-eyebrow">Henrix Band · 3D</p>
+    <h1 id="intro-h">Henri<span class="x">x</span> — Inside the Stage</h1>
+    <p class="s3d-tag">Five musicians. One stage. Your perspective.</p>
+    <p class="s3d-lead">Step into the show before it starts: lights, haze and sound react to the music. Explore the stage from the crowd and from the band’s side, and hear how Henrix Band sounds.</p>
+    <div class="s3d-enter-wrap">
+      <div class="s3d-load" aria-hidden="true"><span id="load-bar"></span></div>
+      <button type="button" class="s3d-btn s3d-btn-primary s3d-enter" id="enter" disabled>Enter<span aria-hidden="true"> →</span></button>
+      <p class="s3d-note">Turn the sound on — headphones are best.</p>
+    </div>
+    <div class="s3d-fallback" id="fallback">
+      <img src="/assets/img/band-stage-1502.webp" srcset="/assets/img/band-stage-800.webp 800w, /assets/img/band-stage-1502.webp 1502w" sizes="100vw" width="1502" height="1007" alt="Henrix Band on stage in blue and violet light">
+      <p id="fb-msg" data-reduced="Your device asks for reduced motion, so here is a still view." data-nowebgl="This browser cannot show 3D graphics, so here is a photo." data-error="The 3D stage could not load, so here is a photo.">The 3D stage needs JavaScript.</p>
+      <button type="button" class="s3d-btn s3d-btn-ghost" id="force3d" hidden>Show 3D anyway</button>
+      <p class="s3d-fb-links"><a href="https://www.youtube.com/watch?v=CZxHxjbiefg" target="_blank" rel="noopener">Watch the promo video on YouTube</a> · <a href="/en/#pieteikt">Check your date</a></p>
+    </div>
+  </section>
+
+  <div class="s3d-ui" id="ui" hidden>
+    <aside class="s3d-card" id="card" aria-live="polite" hidden>
+      <button type="button" class="s3d-card-x" id="card-close" aria-label="Close">×</button>
+      <h2 id="card-name"></h2>
+      <p id="card-desc"></p>
+      <a class="s3d-card-cta" href="/en/#sastavi">Line-ups and prices →</a>
+    </aside>
+
+    <nav class="s3d-positions" id="positions" aria-label="Spots on stage" hidden>
+      <button type="button" data-pos="audience"><span class="pos-name">From the crowd</span><span class="pos-desc">What your guests see: a full stage, lights and the dance floor in front.</span></button>
+      <button type="button" data-pos="vocal"><span class="pos-name">Vocals</span><span class="pos-desc">The voice that leads the night, plus acoustic guitar for the quieter moments: from the first dance to songs the whole room sings along to.</span></button>
+      <button type="button" data-pos="guitar"><span class="pos-name">Electric guitar</span><span class="pos-desc">Riffs and solos that lift the energy: from classic rock to today’s hits.</span></button>
+      <button type="button" data-pos="bass"><span class="pos-name">Bass</span><span class="pos-desc">A groove you feel with your whole body: the base that keeps the dance floor moving.</span></button>
+      <button type="button" data-pos="keys"><span class="pos-name">Keys</span><span class="pos-desc">Piano, synths and sound colours that give every song its full sound.</span></button>
+      <button type="button" data-pos="drums"><span class="pos-name">Drums</span><span class="pos-desc">Rhythm and dynamics: live drums are what make a party feel like a concert.</span></button>
+      <button type="button" data-pos="onstage"><span class="pos-name">On stage</span><span class="pos-desc">The band’s view: this is how we see your event. The full line-up (Henrix Full Experience) puts 5 musicians on stage.</span></button>
+    </nav>
+
+    <div class="s3d-bar">
+      <div class="s3d-player">
+        <button type="button" class="s3d-play" id="play" aria-pressed="false" aria-label="Play"><span class="ico" aria-hidden="true"></span></button>
+        <div class="s3d-track">
+          <span class="s3d-title">Henrix Band · live</span>
+          <input type="range" id="seek" min="0" max="1000" value="0" aria-label="Position in the recording">
+        </div>
+        <span class="s3d-time" id="time">0:00 / 0:00</span>
+        <label class="s3d-vol"><span class="sr">Volume</span><input type="range" id="vol" min="0" max="100" value="90"></label>
+      </div>
+      <div class="s3d-modes" role="group" aria-label="Mode">
+        <button type="button" data-mode="listen" aria-pressed="true">Listen</button>
+        <button type="button" data-mode="explore" aria-pressed="false">Explore</button>
+        <button type="button" data-mode="stage" aria-pressed="false">Stage</button>
+      </div>
+      <div class="s3d-ctas">
+        <button type="button" class="s3d-btn s3d-btn-ghost" id="video-btn">Watch video</button>
+        <a class="s3d-btn s3d-btn-primary" href="/en/#pieteikt">Check your date</a>
+      </div>
+    </div>
+    <p class="s3d-hint" id="hint"></p>
+  </div>
+</main>
+
+<dialog class="s3d-dlg" id="vdlg" aria-label="Henrix Band promo video">
+  <button type="button" class="s3d-dlg-x" id="vdlg-close" aria-label="Close video">×</button>
+  <div class="s3d-frame" id="vframe"></div>
+</dialog>
+<p class="s3d-status" id="status" role="status"></p>
+</body>
+</html>
