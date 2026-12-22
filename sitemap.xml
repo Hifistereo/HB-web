@@ -36,4 +36,40 @@
     <image:image><image:loc>https://henrix.lv/assets/img/alt-hero-stage-1024.webp</image:loc></image:image>
     <image:image><image:loc>https://henrix.lv/assets/img/alt-crowd-1080.webp</image:loc></image:image>
   </url>
+  <url>
+    <loc>https://henrix.lv/kazam/</loc>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="lv" href="https://henrix.lv/kazam/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://henrix.lv/en/weddings/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://henrix.lv/kazam/"/>
+    <image:image><image:loc>https://henrix.lv/assets/img/wedding-singer-1600.webp</image:loc></image:image>
+    <image:image><image:loc>https://henrix.lv/assets/img/guitar-outdoor-1200.webp</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://henrix.lv/en/weddings/</loc>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="lv" href="https://henrix.lv/kazam/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://henrix.lv/en/weddings/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://henrix.lv/kazam/"/>
+    <image:image><image:loc>https://henrix.lv/assets/img/wedding-singer-1600.webp</image:loc></image:image>
+    <image:image><image:loc>https://henrix.lv/assets/img/guitar-outdoor-1200.webp</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://henrix.lv/korporativajiem-pasakumiem/</loc>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="lv" href="https://henrix.lv/korporativajiem-pasakumiem/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://henrix.lv/en/corporate-events/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://henrix.lv/korporativajiem-pasakumiem/"/>
+    <image:image><image:loc>https://henrix.lv/assets/img/corporate-singer-1600.webp</image:loc></image:image>
+    <image:image><image:loc>https://henrix.lv/assets/img/stage-trio-1078.webp</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://henrix.lv/en/corporate-events/</loc>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="lv" href="https://henrix.lv/korporativajiem-pasakumiem/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://henrix.lv/en/corporate-events/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://henrix.lv/korporativajiem-pasakumiem/"/>
+    <image:image><image:loc>https://henrix.lv/assets/img/corporate-singer-1600.webp</image:loc></image:image>
+    <image:image><image:loc>https://henrix.lv/assets/img/stage-trio-1078.webp</image:loc></image:image>
+  </url>
 </urlset>
