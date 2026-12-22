@@ -32,8 +32,8 @@
 <link rel="preload" as="image" href="assets/img/singer-live-1600.webp" imagesrcset="assets/img/singer-live-800.webp 800w, assets/img/singer-live-1600.webp 1600w" imagesizes="100vw" fetchpriority="high">
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/BarlowCondensed-600-latin.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/Barlow-400-latin.woff2" crossorigin>
-<link rel="stylesheet" href="assets/styles.css?v=20261106a">
-<script src="assets/main.js?v=20261103e" defer></script>
+<link rel="stylesheet" href="assets/styles.css?v=20261222a">
+<script src="assets/main.js?v=20261222a" defer></script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -198,6 +198,18 @@
       </div>
     </figcaption>
   </figure>
+</section>
+
+<section id="pasakumi" class="events" aria-labelledby="pasakumi-h">
+  <div class="wrap">
+    <h2 id="pasakumi-h" class="h-xl" data-reveal>Kādam pasākumam meklējat grupu?</h2>
+    <div class="ev-grid">
+      <a class="ev-card" href="/kazam/" data-reveal data-reveal-delay="0"><span class="bar bg-essential" aria-hidden="true"></span><h3>Kāzas</h3><span>No ceremonijas un vakariņām līdz pirmajai dejai un ballei.</span><span class="go">Grupa kāzām →</span></a>
+      <a class="ev-card" href="/korporativajiem-pasakumiem/" data-reveal data-reveal-delay="60"><span class="bar bg-live" aria-hidden="true"></span><h3>Uzņēmumu pasākumi</h3><span>Uzņēmuma balles, Ziemassvētki, gada noslēgums un klientu vakari.</span><span class="go">Grupa uzņēmuma ballei →</span></a>
+      <a class="ev-card" href="#pieteikt" data-event="Privāta ballīte" data-reveal data-reveal-delay="120"><span class="bar bg-full" aria-hidden="true"></span><h3>Privātas svinības</h3><span>Jubilejas, dzimšanas dienas un citas svinības jūsu lokā.</span><span class="go">Pārbaudīt datumu →</span></a>
+      <a class="ev-card" href="/alternative/" data-reveal data-reveal-delay="180"><span class="bar bg-alt" aria-hidden="true"></span><h3>Henrix Alternative</h3><span>90. un 00. gadu alternatīvais roks un cita enerģiska rokmūzika.</span><span class="go">Rokgrupa ballītei →</span></a>
+    </div>
+  </div>
 </section>
 
 <section id="sastavi" class="tiers" aria-labelledby="sastavi-h">
@@ -483,6 +495,7 @@
       <input type="hidden" name="_subject" value="Henrix Band — jauns pasākuma pieprasījums">
       <input type="hidden" name="_template" value="table">
       <input type="hidden" name="Valoda" value="LV">
+      <input type="hidden" name="Lapa" value="/">
       <div class="f-cards">
         <label class="f-card" data-reveal>
           <span class="bar bg-essential" aria-hidden="true"></span>
@@ -555,7 +568,7 @@
         <button type="submit" class="btn btn-primary">Nosūtīt pieprasījumu</button>
       </div>
       <p class="f-status" id="f-status" role="alert"></p>
-      <p class="f-privacy">Pieprasījums tiek nosūtīts ar FormSubmit starpniecību, un jūsu dati tiek izmantoti tikai, lai atbildētu uz šo pieprasījumu.</p>
+      <p class="f-privacy">Pieprasījums tiek nosūtīts ar FormSubmit starpniecību, un jūsu dati tiek izmantoti tikai, lai atbildētu uz šo pieprasījumu. Kopā ar to saņemam lapas adresi un reklāmas saites atzīmes (UTM), ja tādas ir; sīkdatnes neizmantojam.</p>
     </form>
 
     <div class="sent" id="sent" tabindex="-1" role="status" hidden>
@@ -581,6 +594,11 @@
         <a href="https://www.youtube.com/@henrixgrupa" target="_blank" rel="noopener me" aria-label="Henrix Band YouTube"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2C.5 9.1.5 12 .5 12s0 2.9.5 4.8a3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1c.5-1.9.5-4.8.5-4.8s0-2.9-.5-4.8ZM9.8 15V9l5.7 3-5.7 3Z"/></svg></a>
       </nav>
     </div>
+    <nav class="foot-links" aria-label="Pakalpojumi">
+      <a href="/kazam/">Grupa kāzām</a>
+      <a href="/korporativajiem-pasakumiem/">Grupa uzņēmuma ballei</a>
+      <a href="/alternative/">Henrix Alternative</a>
+    </nav>
     <div class="foot-meta">
       <a href="mailto:henrixband@gmail.com">henrixband@gmail.com</a>
       <a href="tel:+37125972689">+371 25 972 689</a>

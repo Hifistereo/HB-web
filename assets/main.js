@@ -1,5 +1,7 @@
 // Henrix Band — henrix.lv. Vanilla port of the Claude Design component logic in
 // _source/Henrix Band Website.dc.html — timings, thresholds and states mirror it 1:1.
+// Shared by the main page and the service pages (/kazam/ …): every section below is optional,
+// so a page may leave out any component (tabs, video, quote, hero, form) without breaking the rest.
 (function () {
   'use strict';
   var EASE = 'cubic-bezier(.22,.61,.36,1)';
@@ -32,10 +34,12 @@
 
   // ---- header / mobile menu ----
   var hdr = $('#hdr'), menu = $('#mob-menu'), menuBtn = $('.menu-btn');
-  var NAV = ['par-mums', 'sastavi', 'programma', 'repertuars', 'pieteikt'];
   var navLinks = $$('.main-nav a.nav-link');
+  // sections highlighted in the nav: the in-page links of this page
+  var NAV = navLinks.map(function (l) { return l.getAttribute('href'); }).filter(function (h) { return h.charAt(0) === '#'; }).map(function (h) { return h.slice(1); });
 
   function setMenu(open) {
+    if (!hdr || !menu || !menuBtn) return;
     menuOpen = open;
     menu.hidden = !(open && navNarrow);
     menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
@@ -47,7 +51,7 @@
     });
     if (open && navNarrow) { var first = $('[data-menu-item]'); if (first) first.focus({ preventScroll: true }); }
   }
-  menuBtn.addEventListener('click', function () { setMenu(!menuOpen); });
+  if (menuBtn) menuBtn.addEventListener('click', function () { setMenu(!menuOpen); });
   $$('#mob-menu a, .brand').forEach(function (a) { a.addEventListener('click', function () { if (menuOpen) setMenu(false); }); });
   window.addEventListener('keydown', function (e) {
     if (!menuOpen) return;
@@ -80,6 +84,7 @@
   var panel = $('#sastavs-panel'), panelBar = $('#panel-bar');
   var cur = null;
   function selectTier(id, focus) {
+    if (!panel) return;
     var prev = cur; cur = id;
     $$('.tab').forEach(function (t) {
       var on = t.dataset.tier === id;
@@ -89,7 +94,7 @@
     var body = null;
     $$('.tier-panel').forEach(function (p) { p.hidden = p.dataset.tier !== id; if (!p.hidden) body = p; });
     panel.setAttribute('aria-labelledby', 'tab-' + id);
-    panelBar.className = 'bar bg-' + id;
+    if (panelBar) panelBar.className = 'bar bg-' + id;
     $$('[data-glow]').forEach(function (g) { g.classList.toggle('on', g.dataset.glow === id); });
     if (prev && prev !== id) {
       anim(body, [{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: EASE });
@@ -98,7 +103,8 @@
   }
   selectTier('full'); // default line-up: Henrix Full Experience
   $$('.tab').forEach(function (t) { t.addEventListener('click', function () { selectTier(t.dataset.tier); }); });
-  $('.tablist').addEventListener('keydown', function (e) {
+  var tablist = $('.tablist');
+  if (tablist) tablist.addEventListener('keydown', function (e) {
     var i = TIERS.indexOf(cur), ni = null;
     if (e.key === 'ArrowRight' || e.key === 'ArrowDown') ni = (i + 1) % 3;
     else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') ni = (i + 2) % 3;
@@ -113,10 +119,16 @@
       scrollToId('pieteikt');
     });
   });
+  // event cards that lead to the form preselect the event type
+  $$('[data-event]').forEach(function (a) {
+    a.addEventListener('click', function () {
+      var sel = $('#enquiry select[name=Pasākums]'); if (sel) sel.value = a.dataset.event;
+    });
+  });
 
   // ---- programme sets ----
   var timeline = $('.timeline');
-  $$('.seg-toggle button').forEach(function (b) {
+  if (timeline) $$('.seg-toggle button').forEach(function (b) {
     b.addEventListener('click', function () {
       var n = +b.dataset.sets;
       $$('.seg-toggle button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
@@ -142,7 +154,8 @@
   // ---- video card ----
   // Muted background loop starts when the card is on screen (not with reduced motion);
   // the button toggles sound. Before that, a click starts the video directly with sound.
-  var vid = $('#vid'), vidBtn = $('button', vid);
+  // data-video="click" (service pages): no background loop, nothing is requested from YouTube before the click.
+  var vid = $('#vid'), vidBtn = vid && $('button', vid), clickOnly = !!vid && vid.dataset.video === 'click';
   var V = { inView: false, direct: false, sound: false, unmutedOnce: false, frame: null, ready: false, queue: [], ping: 0 };
   var YT_ORIGIN = 'https://www.youtube-nocookie.com';
   var YT = 'https://www.youtube-nocookie.com/embed/CZxHxjbiefg?autoplay=1&{m}loop=1&playlist=CZxHxjbiefg&controls=0&playsinline=1&rel=0&modestbranding=1&iv_load_policy=3&disablekb=1&enablejsapi=1';
@@ -188,82 +201,98 @@
     vidBtn.setAttribute('aria-label', V.sound ? T('Izslēgt video skaņu', 'Turn the video sound off') : T('Atskaņot Henrix Band video ar skaņu', 'Play the Henrix Band video with sound'));
     vidBtn.setAttribute('aria-pressed', V.sound ? 'true' : 'false');
   }
-  function hover(on) { vid.classList.toggle('on', on && !reduced()); }
-  vid.addEventListener('mouseenter', function () { hover(true); });
-  vid.addEventListener('mouseleave', function () { hover(false); });
-  vidBtn.addEventListener('focus', function () { hover(true); });
-  vidBtn.addEventListener('blur', function () { hover(false); });
-  vidBtn.addEventListener('click', function () {
-    if (!V.inView && !V.direct) { V.direct = true; V.sound = true; mountFrame(false); renderVid(); return; }
-    if (V.sound) { yt('mute'); V.sound = false; }
-    else {
-      if (!V.unmutedOnce) { yt('seekTo', [0, true]); V.unmutedOnce = true; }
-      yt('unMute'); yt('setVolume', [100]); yt('playVideo'); V.sound = true;
-    }
-    renderVid();
-  });
+  function hover(on) { if (vid) vid.classList.toggle('on', on && !reduced()); }
+  if (vidBtn) {
+    vid.addEventListener('mouseenter', function () { hover(true); });
+    vid.addEventListener('mouseleave', function () { hover(false); });
+    vidBtn.addEventListener('focus', function () { hover(true); });
+    vidBtn.addEventListener('blur', function () { hover(false); });
+    vidBtn.addEventListener('click', function () {
+      if (!V.inView && !V.direct) { V.direct = true; V.sound = true; mountFrame(false); renderVid(); return; }
+      if (V.sound) { yt('mute'); V.sound = false; }
+      else {
+        if (!V.unmutedOnce) { yt('seekTo', [0, true]); V.unmutedOnce = true; }
+        yt('unMute'); yt('setVolume', [100]); yt('playVideo'); V.sound = true;
+      }
+      renderVid();
+    });
+  }
 
   // ---- enquiry form ----
   var form = $('#enquiry'), sent = $('#sent'), status = $('#f-status'), errors = {};
   var F = function (n) { return form.elements[n]; };
-  form.noValidate = true; // custom validation below; native checks stay on when JS is off
-  F('email').required = false; // without JS the e-mail is required; with JS e-mail OR phone is enough
-  function validate() {
-    var e = {}, email = F('email').value.trim(), phone = F('Tālrunis').value.trim();
-    if (!F('Datums').value) e.date = T('Norādiet pasākuma datumu.', 'Please enter the event date.');
-    if (!F('Kontaktpersona').value.trim()) e.name = T('Norādiet savu vārdu.', 'Please enter your name.');
-    if (!email && !phone) e.contact = T('Norādiet e-pastu vai tālruni.', 'Please enter an e-mail or phone number.');
-    else if (email && !/^\S+@\S+\.\S+$/.test(email)) e.contact = T('Pārbaudiet e-pasta adresi.', 'Please check the e-mail address.');
-    return e;
+  function initForm() {
+    form.noValidate = true; // custom validation below; native checks stay on when JS is off
+    F('email').required = false; // without JS the e-mail is required; with JS e-mail OR phone is enough
+    function validate() {
+      var e = {}, email = F('email').value.trim(), phone = F('Tālrunis').value.trim();
+      if (!F('Datums').value) e.date = T('Norādiet pasākuma datumu.', 'Please enter the event date.');
+      if (!F('Kontaktpersona').value.trim()) e.name = T('Norādiet savu vārdu.', 'Please enter your name.');
+      if (!email && !phone) e.contact = T('Norādiet e-pastu vai tālruni.', 'Please enter an e-mail or phone number.');
+      else if (email && !/^\S+@\S+\.\S+$/.test(email)) e.contact = T('Pārbaudiet e-pasta adresi.', 'Please check the e-mail address.');
+      return e;
+    }
+    function showErrors() {
+      $('#err-date').textContent = errors.date || ''; $('#err-name').textContent = errors.name || ''; $('#err-contact').textContent = errors.contact || '';
+      F('Datums').setAttribute('aria-invalid', errors.date ? 'true' : 'false');
+      F('Kontaktpersona').setAttribute('aria-invalid', errors.name ? 'true' : 'false');
+      F('email').setAttribute('aria-invalid', errors.contact ? 'true' : 'false');
+      F('Tālrunis').setAttribute('aria-invalid', errors.contact ? 'true' : 'false');
+    }
+    // as in the original: editing only clears errors that are now fixed, it never adds new ones
+    // a previous send error no longer applies once the form changes
+    function clearStatus() { status.textContent = ''; status.classList.remove('info'); }
+    form.addEventListener('input', function () {
+      clearStatus();
+      if (!Object.keys(errors).length) return;
+      var v = validate();
+      ['date', 'name', 'contact'].forEach(function (k) { if (!v[k]) delete errors[k]; });
+      showErrors();
+    });
+    form.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      clearStatus();
+      var v = validate();
+      if (Object.keys(v).length) { errors = v; showErrors(); F(v.date ? 'Datums' : v.name ? 'Kontaktpersona' : 'email').focus(); return; }
+      errors = {}; showErrors();
+      var btn = $('button[type=submit]', form); btn.disabled = true;
+      var data = new FormData(form), d = dmy(F('Datums').value);
+      data.set('Datums', d);
+      data.set('_subject', F('_subject').value.replace(/ \(EN\)$/, '') + ' (' + d + (EN ? ', EN' : '') + ')');
+      addSource(data);
+      // only an explicit success counts: FormSubmit can answer 200 with success "false" (e.g. before activation)
+      fetch(form.action.replace('formsubmit.co/', 'formsubmit.co/ajax/'), { method: 'POST', body: data, headers: { Accept: 'application/json' } })
+        .then(function (r) { return r.json(); })
+        .then(function (j) { if (!j || (j.success !== true && j.success !== 'true')) throw new Error('not sent'); onSent(); })
+        .catch(function () { status.textContent = T('Neizdevās nosūtīt. Lūdzu, mēģiniet vēlreiz vai sazinieties ar mums tieši: henrixband@gmail.com, +371 25 972 689.', 'Sending failed. Please try again or contact us directly: henrixband@gmail.com, +371 25 972 689.'); })
+        .then(function () { btn.disabled = false; });
+    });
+    // where the enquiry came from: this page, plus UTM tags if they are in its address (nothing is stored in the browser)
+    function addSource(data) {
+      data.set('Lapa', location.pathname);
+      if (!window.URLSearchParams) return;
+      var q = new URLSearchParams(location.search);
+      ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'].forEach(function (k) {
+        var v = (q.get(k) || '').trim(); if (v) data.set(k, v.slice(0, 200));
+      });
+    }
+    function dmy(iso) { return iso ? iso.split('-').reverse().join('.') : ''; }
+    function onSent() {
+      var first = F('Kontaktpersona').value.trim().split(' ')[0] || '', d = F('Datums').value;
+      $('#sent-name').textContent = ', ' + first;
+      $('#sent-date').textContent = (EN ? ' for ' : ' ') + dmy(d);
+      form.hidden = true; sent.hidden = false;
+      sent.focus({ preventScroll: true });
+      anim(sent, [{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }], { duration: 520, easing: EASE });
+    }
+    var again = $('#sent-reset');
+    if (again) again.addEventListener('click', function () { form.reset(); errors = {}; showErrors(); clearStatus(); sent.hidden = true; form.hidden = false; });
   }
-  function showErrors() {
-    $('#err-date').textContent = errors.date || ''; $('#err-name').textContent = errors.name || ''; $('#err-contact').textContent = errors.contact || '';
-    F('Datums').setAttribute('aria-invalid', errors.date ? 'true' : 'false');
-    F('Kontaktpersona').setAttribute('aria-invalid', errors.name ? 'true' : 'false');
-    F('email').setAttribute('aria-invalid', errors.contact ? 'true' : 'false');
-    F('Tālrunis').setAttribute('aria-invalid', errors.contact ? 'true' : 'false');
-  }
-  // as in the original: editing only clears errors that are now fixed, it never adds new ones
-  // a previous send error no longer applies once the form changes
-  function clearStatus() { status.textContent = ''; status.classList.remove('info'); }
-  form.addEventListener('input', function () {
-    clearStatus();
-    if (!Object.keys(errors).length) return;
-    var v = validate();
-    ['date', 'name', 'contact'].forEach(function (k) { if (!v[k]) delete errors[k]; });
-    showErrors();
-  });
-  form.addEventListener('submit', function (ev) {
-    ev.preventDefault();
-    clearStatus();
-    var v = validate();
-    if (Object.keys(v).length) { errors = v; showErrors(); F(v.date ? 'Datums' : v.name ? 'Kontaktpersona' : 'email').focus(); return; }
-    errors = {}; showErrors();
-    var btn = $('button[type=submit]', form); btn.disabled = true;
-    var data = new FormData(form), d = dmy(F('Datums').value);
-    data.set('Datums', d);
-    data.set('_subject', 'Henrix Band — jauns pasākuma pieprasījums (' + d + (EN ? ', EN' : '') + ')');
-    // only an explicit success counts: FormSubmit can answer 200 with success "false" (e.g. before activation)
-    fetch(form.action.replace('formsubmit.co/', 'formsubmit.co/ajax/'), { method: 'POST', body: data, headers: { Accept: 'application/json' } })
-      .then(function (r) { return r.json(); })
-      .then(function (j) { if (!j || (j.success !== true && j.success !== 'true')) throw new Error('not sent'); onSent(); })
-      .catch(function () { status.textContent = T('Neizdevās nosūtīt. Lūdzu, mēģiniet vēlreiz vai sazinieties ar mums tieši: henrixband@gmail.com, +371 25 972 689.', 'Sending failed. Please try again or contact us directly: henrixband@gmail.com, +371 25 972 689.'); })
-      .then(function () { btn.disabled = false; });
-  });
-  function dmy(iso) { return iso ? iso.split('-').reverse().join('.') : ''; }
-  function onSent() {
-    var first = F('Kontaktpersona').value.trim().split(' ')[0] || '', d = F('Datums').value;
-    $('#sent-name').textContent = ', ' + first;
-    $('#sent-date').textContent = (EN ? ' for ' : ' ') + dmy(d);
-    form.hidden = true; sent.hidden = false;
-    sent.focus({ preventScroll: true });
-    anim(sent, [{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }], { duration: 520, easing: EASE });
-  }
-  $('#sent-reset').addEventListener('click', function () { form.reset(); errors = {}; showErrors(); clearStatus(); sent.hidden = true; form.hidden = false; });
+  if (form && sent && status) initForm();
 
   // ---- quote: one span per word (split on plain spaces; "programma&nbsp;—" stays one word) ----
   var quote = $('[data-quote]'), words = [];
-  (function split(node) {
+  if (quote) (function split(node) {
     Array.prototype.slice.call(node.childNodes).forEach(function (n) {
       if (n.nodeType === 3) {
         var frag = doc.createDocumentFragment();
@@ -286,7 +315,7 @@
       els.forEach(function (el) { el.classList.remove('pre'); el.style.transitionDelay = ''; });
       $$('[data-parallax]').forEach(function (el) { el.style.transform = ''; });
       words.forEach(function (w) { w.style.opacity = '1'; });
-      light.style.opacity = '0';
+      if (light) light.style.opacity = '0';
       hover(false);
       return;
     }
@@ -313,14 +342,14 @@
     raf = 0;
     var y = window.scrollY, vh = window.innerHeight;
     var sc = y > 24;
-    if (sc !== scrolled) { scrolled = sc; hdr.classList.toggle('scrolled', sc); }
+    if (sc !== scrolled) { scrolled = sc; if (hdr) hdr.classList.toggle('scrolled', sc); }
     var a = '';
     NAV.forEach(function (id) { var el = doc.getElementById(id); if (el && el.getBoundingClientRect().top < vh * 0.45) a = id; });
     if (a !== active) {
       active = a;
       navLinks.forEach(function (l) { if (l.getAttribute('href') === '#' + a) l.setAttribute('aria-current', 'true'); else l.removeAttribute('aria-current'); });
     }
-    if (!V.inView && !V.direct && !reduced()) {
+    if (vidBtn && !clickOnly && !V.inView && !V.direct && !reduced()) {
       var r = vid.getBoundingClientRect();
       if (r.top < vh && r.bottom > 0) { V.inView = true; mountFrame(true); renderVid(); }
     }
@@ -345,10 +374,12 @@
 
   // stage light follows the mouse over the hero
   var hero = $('#top');
-  hero.addEventListener('pointermove', function (e) {
-    if (reduced() || e.pointerType !== 'mouse') return;
-    var r = hero.getBoundingClientRect();
-    light.style.opacity = '1'; light.style.transform = 'translate3d(' + (e.clientX - r.left) + 'px,' + (e.clientY - r.top) + 'px,0)';
-  });
-  hero.addEventListener('pointerleave', function () { light.style.opacity = '0'; });
+  if (hero && light) {
+    hero.addEventListener('pointermove', function (e) {
+      if (reduced() || e.pointerType !== 'mouse') return;
+      var r = hero.getBoundingClientRect();
+      light.style.opacity = '1'; light.style.transform = 'translate3d(' + (e.clientX - r.left) + 'px,' + (e.clientY - r.top) + 'px,0)';
+    });
+    hero.addEventListener('pointerleave', function () { light.style.opacity = '0'; });
+  }
 })();

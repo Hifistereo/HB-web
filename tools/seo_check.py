@@ -3,10 +3,12 @@
 
 Usage: python3 tools/seo_check.py [repo_root]
 """
+import html
 import json
 import re
 import subprocess
 import sys
+from datetime import date
 import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
 from pathlib import Path
@@ -25,14 +27,15 @@ class Page(HTMLParser):
         # for LV/EN parity: element ids, form fields (name=value), JS hooks, local asset refs, visible text
         self.ids, self.fields, self.hooks, self.refs, self.text = [], [], [], [], []
         self._skip = 0
+        self.crumbs, self._crumb = [], 0  # visible breadcrumb: [text, href] per item
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
         if "id" in a:
             self.ids.append(a["id"])
         if tag in ("input", "select", "option", "textarea") and (a.get("name") or tag == "option"):
-            # page-specific hidden values (language marker, subject) are compared by name only
-            val = "" if a.get("name") in ("_subject", "Valoda") else a.get("value", "?")
+            # page-specific hidden values (language marker, subject, source page) are compared by name only
+            val = "" if a.get("name") in ("_subject", "Valoda", "Lapa") else a.get("value", "?")
             self.fields.append(f"{tag}:{a.get('name', '')}={val}")
         for k in ("data-tier", "data-col", "data-sets", "data-glow", "data-menu-item", "data-quote"):
             if k in a:
@@ -48,6 +51,12 @@ class Page(HTMLParser):
         for k in ("alt", "aria-label", "placeholder", "title"):
             if a.get(k):
                 self.text.append(a[k])
+        if tag == "nav" and "crumbs" in (a.get("class") or "").split():
+            self._crumb = 1
+        elif self._crumb and tag == "li":
+            self.crumbs.append(["", None])
+        elif self._crumb and tag == "a" and self.crumbs:
+            self.crumbs[-1][1] = a.get("href")
         if tag == "html":
             self.html_lang = a.get("lang")
         elif tag == "meta":
@@ -73,10 +82,14 @@ class Page(HTMLParser):
             self._buf += data
         elif not self._skip and data.strip():
             self.text.append(data.strip())
+            if self._crumb and self.crumbs:
+                self.crumbs[-1][0] += data.strip()
 
     def handle_endtag(self, tag):
         if tag in ("script", "style") and self._skip:
             self._skip -= 1
+        if tag == "nav":
+            self._crumb = 0
         if tag == "title" and self._in == "title":
             self.title, self._in = self._buf.strip(), None
         elif tag == "script" and self._in == "ld":
@@ -86,13 +99,24 @@ class Page(HTMLParser):
 
 # indexable pages: path -> (canonical URL, <html lang>)
 PAGES = {"index.html": (SITE, "lv"), "en/index.html": (SITE + "en/", "en"),
-         "alternative/index.html": (SITE + "alternative/", "lv"), "en/alternative/index.html": (SITE + "en/alternative/", "en")}
-# programme sub-pages: own JSON-LD types, no FAQPage
-SINGLE = {"alternative/index.html": ("WebPage", "Service"), "en/alternative/index.html": ("WebPage", "Service")}
+         "alternative/index.html": (SITE + "alternative/", "lv"), "en/alternative/index.html": (SITE + "en/alternative/", "en"),
+         "kazam/index.html": (SITE + "kazam/", "lv"), "en/weddings/index.html": (SITE + "en/weddings/", "en"),
+         "korporativajiem-pasakumiem/index.html": (SITE + "korporativajiem-pasakumiem/", "lv"),
+         "en/corporate-events/index.html": (SITE + "en/corporate-events/", "en")}
+# service landing pages: these JSON-LD types are required (error), the breadcrumb and FAQ must match the visible ones
+SERVICE = ("kazam/index.html", "en/weddings/index.html", "korporativajiem-pasakumiem/index.html", "en/corporate-events/index.html")
+SERVICE_TYPES = ("WebPage", "Service", "BreadcrumbList", "FAQPage")
+# sub-pages: own JSON-LD types
+SINGLE = {"alternative/index.html": ("WebPage", "Service"), "en/alternative/index.html": ("WebPage", "Service"),
+          **{p: SERVICE_TYPES for p in SERVICE}}
 # LV/EN pairs: (LV page, EN page) -> expected hreflang alternates on both
 PAIRS = {("index.html", "en/index.html"): {"lv": SITE, "en": SITE + "en/", "x-default": SITE},
          ("alternative/index.html", "en/alternative/index.html"):
-             {"lv": SITE + "alternative/", "en": SITE + "en/alternative/", "x-default": SITE + "alternative/"}}
+             {"lv": SITE + "alternative/", "en": SITE + "en/alternative/", "x-default": SITE + "alternative/"},
+         ("kazam/index.html", "en/weddings/index.html"):
+             {"lv": SITE + "kazam/", "en": SITE + "en/weddings/", "x-default": SITE + "kazam/"},
+         ("korporativajiem-pasakumiem/index.html", "en/corporate-events/index.html"):
+             {"lv": SITE + "korporativajiem-pasakumiem/", "en": SITE + "en/corporate-events/", "x-default": SITE + "korporativajiem-pasakumiem/"}}
 HREFLANG_OF = {page: alts for pair, alts in PAIRS.items() for page in pair}
 
 
@@ -107,6 +131,33 @@ def ld_urls(node):
     elif isinstance(node, list):
         for v in node:
             yield from ld_urls(v)
+
+
+SUB_URLS = {PAGES[p][0] for p in SINGLE}
+
+
+def plain(s):
+    return " ".join(html.unescape(re.sub(r"<[^>]+>", "", s)).split())
+
+
+def check_service(name, p, graph, src):
+    """visible breadcrumb == BreadcrumbList, visible FAQ == FAQPage"""
+    by_type = {n.get("@type"): n for n in graph}
+    ld = [(i.get("name"), i.get("item")) for i in by_type.get("BreadcrumbList", {}).get("itemListElement", [])]
+    # the last visible item is the current page and has no link
+    seen = [(t, SITE.rstrip("/") + h if h else PAGES[name][0]) for t, h in p.crumbs]
+    if not seen or ld != seen:
+        errors.append(f"{name}: visible breadcrumb {seen} does not match BreadcrumbList {ld}")
+    ld = [(q["name"], q["acceptedAnswer"]["text"]) for q in by_type.get("FAQPage", {}).get("mainEntity", [])]
+    seen = [(plain(q), plain(a)) for q, a in re.findall(r"<summary><h3>(.*?)</h3></summary>\s*<p>(.*?)</p>", src, re.S)]
+    if not seen or ld != seen:
+        errors.append(f"{name}: visible FAQ does not match FAQPage JSON-LD")
+
+
+def last_changed(rel):
+    """date of the last content change of a file: today if it has uncommitted edits, else its last commit"""
+    git = lambda *a: subprocess.run(["git", "-C", str(ROOT), *a], capture_output=True, text=True, check=True).stdout.strip()
+    return date.today().isoformat() if git("status", "--porcelain", "--", rel) else git("log", "-1", "--format=%cs", "--", rel)
 
 
 def check_page(path):
@@ -176,14 +227,17 @@ def check_page(path):
         if name in SINGLE:
             # page-level nodes must point at this page, not its LV/EN twin (shared #band / #website ids are fine)
             for u in ld_urls(data.get("@graph", [data])):
-                if u.startswith(SITE + "alternative/") or u.startswith(SITE + "en/alternative/"):
-                    if not u.startswith(want_canon):
-                        errors.append(f"{name}: JSON-LD @id/url points at the other language: {u}")
+                other = u.split("#")[0]
+                if other in SUB_URLS and other != want_canon:
+                    errors.append(f"{name}: JSON-LD @id/url points at another page: {u}")
         for want in SINGLE.get(name, ("WebSite", "MusicGroup")):
             if want not in types:
-                warnings.append(f"{name}: JSON-LD has no {want}")
+                (errors if name in SERVICE else warnings).append(f"{name}: JSON-LD has no {want}")
         if name not in SINGLE and "FAQPage" not in types:
             warnings.append(f"{name}: no FAQPage JSON-LD (helps AI answers / rich results)")
+
+        if name in SERVICE:
+            check_service(name, p, data.get("@graph", [data]), path.read_text(encoding="utf-8"))
 
     csp = p.meta.get("content-security-policy", "")
     for src in p.scripts:
@@ -203,7 +257,7 @@ def check_files():
     ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9",
           "i": "http://www.google.com/schemas/sitemap-image/1.1"}
     tree = ET.parse(ROOT / "sitemap.xml")
-    lastmod = tree.findtext(".//s:lastmod", namespaces=ns)
+    lastmods = {u.findtext("s:loc", namespaces=ns): u.findtext("s:lastmod", namespaces=ns) for u in tree.findall("s:url", ns)}
     locs = [l.text for l in tree.findall("s:url/s:loc", ns)]
     for url, _ in PAGES.values():
         if url not in locs:
@@ -220,14 +274,20 @@ def check_files():
         rel = loc.text.replace(SITE, "")
         if not (ROOT / rel).exists():
             errors.append(f"sitemap.xml: image missing on disk: {rel}")
-    try:
-        changed = subprocess.run(
-            ["git", "-C", str(ROOT), "log", "-1", "--format=%cs", "--", *PAGES, "llms.txt"],
-            capture_output=True, text=True, check=True).stdout.strip()
-        if changed and lastmod and lastmod < changed:
-            warnings.append(f"sitemap.xml: lastmod {lastmod} is older than last content change {changed}")
-    except (subprocess.CalledProcessError, FileNotFoundError):
-        pass
+    for page, (url, _) in PAGES.items():
+        lastmod = lastmods.get(url)
+        if not lastmod:
+            if url in locs:
+                errors.append(f"sitemap.xml: {url} has no <lastmod>")
+            continue
+        try:
+            changed = last_changed(page)
+        except (subprocess.CalledProcessError, FileNotFoundError):
+            break  # not a git checkout
+        if changed and lastmod < changed:
+            warnings.append(f"sitemap.xml: lastmod {lastmod} of {url} is older than the last change of {page} ({changed})")
+        elif lastmod > date.today().isoformat():
+            warnings.append(f"sitemap.xml: lastmod {lastmod} of {url} is in the future")
 
     llms = ROOT / "llms.txt"
     if not llms.exists():
@@ -236,9 +296,9 @@ def check_files():
         txt = llms.read_text()
         if not txt.startswith("# "):
             errors.append("llms.txt: must start with '# <name>'")
-        html = (ROOT / "index.html").read_text()
+        home = (ROOT / "index.html").read_text()
         for phone in re.findall(r"\+371 ?\d{8}", txt):
-            if phone.replace(" ", "") not in html.replace(" ", ""):
+            if phone.replace(" ", "") not in home.replace(" ", ""):
                 errors.append(f"llms.txt: phone {phone} not on the page (facts out of sync)")
 
 
