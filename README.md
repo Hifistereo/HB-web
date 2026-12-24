@@ -20,7 +20,9 @@ Each enquiry also carries `Programma`, `Lapa` (page the form was sent from), `Va
 
 `privatums/index.html` ↔ `en/privacy/index.html` — privacy policy (`noindex`, not in the sitemap or `seo_check.py`). Update both when the form, its services or the way YouTube loads changes.
 
+## Visit statistics
+[Umami Cloud](https://cloud.umami.is) (EU region, free Hobby plan: data kept 6 months; no cookies, so no consent banner). The tag is in the `<head>` of the ten content pages, the two privacy pages and `404.html`; `data-domains` keeps local copies out of the statistics. `cloud.umami.is` (script) and `gateway.umami.is` (data) are in the CSP `script-src` / `connect-src`. `assets/track.js` adds events: `enquiry_submit`, `enquiry_error`, `contact_click` (phone/email and place), `lineup_select`, `video_play`. Never add form contents to events. UTM tags stay in the address between pages (see above), so enquiries can be filtered by campaign.
+
 ## To finish
-- **Analytics**: add the script and its origin to the CSP `script-src` / `connect-src`.
 - Update `lastmod` in `sitemap.xml` when content changes.
 - After changing `assets/*.css` or `assets/*.js`, bump the `?v=` on their `<link>`/`<script>` tags (index.html, en/index.html, 404.html, the six service pages, alternative/index.html, en/alternative/index.html, the two privacy pages) so browsers drop the cached copy.

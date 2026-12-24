@@ -34,6 +34,7 @@
   var CONTACT = 'henrixband@gmail.com, +371 25 972 689.';
   var errors = {}, busy = false, ref = newRef();
 
+  function track(name, data) { if (window.hbTrack) window.hbTrack(name, data); } // statistics, see track.js; no form contents
   // the same number on a repeated attempt shows that two e-mails are one enquiry
   function newRef() { return Date.now().toString(36).slice(-5).toUpperCase() + Math.random().toString(36).slice(2, 5).toUpperCase(); }
   // local date as yyyy-mm-dd, comparable with the value of the date field
@@ -94,8 +95,9 @@
     // only an explicit success counts: FormSubmit can answer 200 with success "false" (e.g. before activation)
     fetch(form.action.replace('formsubmit.co/', 'formsubmit.co/ajax/'), { method: 'POST', body: data, headers: { Accept: 'application/json' }, signal: ctl ? ctl.signal : undefined })
       .then(function (r) { return r.json(); })
-      .then(function (j) { if (!j || (j.success !== true && j.success !== 'true')) throw new Error('not sent'); onSent(d); })
+      .then(function (j) { if (!j || (j.success !== true && j.success !== 'true')) throw new Error('not sent'); onSent(d); track('enquiry_submit', { program: F('Programma').value }); })
       .catch(function () { // the form stays as it was filled in
+        track('enquiry_error', { reason: late ? 'timeout' : 'failed' });
         status.textContent = late
           ? T('Atbilde kavējas, tāpēc nezinām, vai pieprasījums ir nosūtīts. Mēģiniet vēlreiz vai sazinieties ar mums tieši: ', 'There is no response yet, so we can’t tell whether your enquiry was sent. Please try again or contact us directly: ') + CONTACT
           : T('Neizdevās nosūtīt. Lūdzu, mēģiniet vēlreiz vai sazinieties ar mums tieši: ', 'Sending failed. Please try again or contact us directly: ') + CONTACT;
