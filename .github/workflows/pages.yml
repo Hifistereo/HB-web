@@ -32,9 +32,13 @@ jobs:
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
+          # unique per attempt: a re-run keeps the old artifact, and deploy-pages fails if two share a name
+          name: github-pages-${{ github.run_attempt }}
           path: _site
       - id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
       # IndexNow: tells Bing and other participating engines which pages to recrawl. The key is public by design.
       - name: Notify IndexNow
         continue-on-error: true
