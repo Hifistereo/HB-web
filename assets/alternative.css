@@ -192,6 +192,15 @@ section[id]{scroll-margin-top:72px}
 .r-photo img{width:100%;height:100%;object-fit:cover;object-position:50% 60%}
 .r-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,var(--r-black) 0%,rgba(11,9,9,0) 45%),linear-gradient(180deg,var(--r-black) 0%,rgba(11,9,9,0) 20%)}
 
+/* programme: two ways to play */
+.r-modes{padding:112px var(--px) 0;display:flex;flex-direction:column;gap:24px}
+.r-mode-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:2px;margin-top:24px}
+.r-mode-grid .r-venue{background:var(--r-card);padding:36px 32px 40px}
+.r-mode-grid .r-venue h3{font-size:clamp(30px,3vw,40px)}
+.r-mode-grid .r-venue p{font-size:17px;max-width:520px}
+.r-mode-foot{font-weight:700;color:var(--r-bone)}
+@media (max-width:860px){.r-modes{padding-top:80px}.r-mode-grid{grid-template-columns:1fr}.r-mode-grid .r-venue{padding:28px 24px 30px}}
+
 /* setlist */
 .r-setlist{padding:128px var(--px) 96px;display:flex;flex-direction:column;gap:48px}
 .r-setlist-head{display:flex;justify-content:space-between;align-items:flex-end;gap:40px}

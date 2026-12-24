@@ -151,12 +151,12 @@ html.nav-narrow .main-nav{display:none}html.nav-narrow .menu-btn,html.nav-narrow
 .hero-row p{max-width:440px;font:400 clamp(17px,1.4vw,19px)/1.6 var(--font-body);color:var(--ink-100)}
 .hero-ctas{display:flex;flex-wrap:wrap;gap:12px}
 .hero-strip-wrap{max-width:1440px;width:100%;margin:clamp(48px,7vw,88px) auto 0;padding:0 var(--gx) clamp(20px,3vw,32px)}
-.hero-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,1.2vw,16px)}
+.hero-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,1.2vw,16px)}
 .hero-strip a{text-decoration:none;text-align:left;background:transparent;border:0;border-top:3px solid;color:var(--ink-50);padding:14px 0 4px;color:var(--ink-50);cursor:pointer;display:flex;flex-direction:column;gap:6px;transition:opacity 220ms var(--ease)}
 .hero-strip a:hover{opacity:.78}
 .hero-strip .t-name{font:600 clamp(18px,2vw,26px)/1 var(--font-display);text-transform:uppercase}
 .tier-meta{font:400 clamp(13px,1.1vw,15px)/1.3 var(--font-body);color:var(--ink-200)}
-.hero-strip .c-duo{border-top-color:var(--ink-200)}.hero-strip .c-essential{border-top-color:var(--cyan)}.hero-strip .c-live{border-top-color:var(--violet)}.hero-strip .c-full{border-top-color:var(--magenta)}
+.hero-strip .c-alt{border-top-color:#F0281E}.hero-strip .c-live{border-top-color:var(--violet)}.hero-strip .c-full{border-top-color:var(--magenta)}
 .tx-essential{color:var(--cyan)}.tx-live{color:var(--violet-400)}.tx-full{color:var(--magenta-400)}
 
 /* about */
@@ -201,7 +201,31 @@ html.nav-narrow .main-nav{display:none}html.nav-narrow .menu-btn,html.nav-narrow
 .bg-essential{background:var(--cyan)}.bg-live{background:var(--violet)}.bg-full{background:var(--magenta)}
 .bg-purple{background:var(--purple)}
 .btn.bg-live{background:var(--violet-400)}.btn.bg-full{background:var(--magenta-400)}
-.bg-duo{background:var(--ink-200)}.tx-duo{color:var(--ink-50)}
+.bg-duo{background:var(--ink-200)}.tx-duo{color:var(--ink-50)}.tx-alt{color:#FF5A4F}
+/* the recommended line-up */
+.rec-tag{display:inline-block;vertical-align:middle;padding:5px 8px;background:var(--magenta-400);color:var(--ink-900);font:700 11px/1 var(--font-body);letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
+.ln-list .rec a,.lu.rec{background:var(--ink-700)}
+
+/* Henrix Alternative block (main page, wedding, corporate and line-up pages); colours as on /alternative/ */
+.altb{position:relative;overflow:hidden;isolation:isolate;background:#0B0909;border-top:3px solid #F0281E;padding:clamp(72px,9vw,128px) 0;scroll-margin-top:72px}
+.altb > img{position:absolute;right:0;top:0;width:60%;height:100%;object-fit:cover;object-position:54% 30%;z-index:-2}
+.altb::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#0B0909 42%,rgba(11,9,9,.7) 62%,rgba(11,9,9,.15) 100%)}
+.altb .eyebrow{color:#FF5A4F;margin-bottom:18px}
+.altb h2{font-size:clamp(44px,6.4vw,96px);text-wrap:balance;max-width:9em}
+.altb .lead{max-width:560px;margin-top:20px;color:var(--ink-100)}
+.altb ul{list-style:none;margin:28px 0 0;padding:0;max-width:640px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 32px}
+.altb li{border-top:1px solid #5A4545;padding-top:16px;font:300 16px/1.6 var(--font-body);color:var(--ink-100)}
+.altb h3{margin-bottom:6px;font:600 24px/1.05 var(--font-display);text-transform:uppercase;color:var(--ink-50)}
+.btn-alt{background:#F0281E;color:#0B0909}
+.btn-alt:hover{background:var(--ink-50);color:#0B0909}
+.svc-page .altb{margin-top:clamp(80px,10vw,144px)}
+.altb + .repertoire{padding-top:clamp(80px,10vw,144px)}
+@media (max-width:860px){
+  .altb{padding-top:52vw}
+  .altb > img{width:100%;height:68vw}
+  .altb::before{background:linear-gradient(180deg,rgba(11,9,9,.1) 0,rgba(11,9,9,.35) 34vw,#0B0909 66vw)}
+}
+@media (max-width:560px){.altb ul{grid-template-columns:minmax(0,1fr)}}
 
 /* repertoire */
 .repertoire{padding:0 0 clamp(96px,12vw,168px);scroll-margin-top:72px}
