@@ -9,7 +9,10 @@ description: Set up and work with web analytics for henrix.lv — choosing a too
 - CSP is a `<meta http-equiv>` in `index.html` (and `404.html`). Every analytics origin must be added to `script-src` and `connect-src` (and `img-src` if it uses a pixel). Inline scripts are blocked (`script-src 'self'`) — load the tag from a file or the vendor URL, put config in `assets/main.js`.
 - EU/Latvia (GDPR + ePrivacy): cookie-based tools (GA4, Meta Pixel) need a consent banner before loading. Cookieless tools do not.
 
-## Recommended setup
+## Current setup
+Umami Cloud, EU region, website id in the `<head>` tag of every page; events in `assets/track.js` (names in README, "Visit statistics"). When a new event or service is added, update both privacy pages.
+
+## Recommended setup (background)
 1. **Cookieless analytics, no banner** — pick one and ask the user to create the account:
    - Plausible (`https://plausible.io`, paid, EU-hosted) or GoatCounter (free for non-commercial, `https://gc.zgo.at` + `https://<code>.goatcounter.com`) or Cloudflare Web Analytics (free, `https://static.cloudflareinsights.com` + `https://cloudflareinsights.com`).
    - Add `<script defer src="…">` before `</head>`, extend CSP, done.

@@ -243,6 +243,8 @@ def check_page(path):
         if name in SERVICE:
             check_service(name, p, data.get("@graph", [data]), path.read_text(encoding="utf-8"))
 
+    if "https://cloud.umami.is/script.js" not in p.scripts:
+        errors.append(f"{name}: no Umami tag (visits would not be counted)")
     csp = p.meta.get("content-security-policy", "")
     for src in p.scripts:
         m = re.match(r"https?://([^/]+)", src)
