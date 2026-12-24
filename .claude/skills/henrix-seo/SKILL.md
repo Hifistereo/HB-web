@@ -5,7 +5,7 @@ description: Audit and optimise henrix.lv for classic search (Google, Bing) — 
 
 # henrix.lv SEO
 
-Single-page static site (`index.html`, Latvian, `lang="lv"`), GitHub Pages, no build step. Sections are anchors: `#par-mums`, `#sastavi`, `#programma`, `#repertuars`, `#pieteikt`.
+Single-page static site (`index.html`, Latvian, `lang="lv"`), GitHub Pages, no build step. Sections in page order: `#video`, `#pasakumi`, `#sastavi`, `#repertuars`, `#programma`, `#par-mums`, `#buj`, `#pieteikt`. Line-up details are on `/sastavi/`.
 
 ## Always
 1. Run `python3 tools/seo_check.py` before and after changes. Errors block CI; warnings are the to-do list.

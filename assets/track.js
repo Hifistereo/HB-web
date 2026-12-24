@@ -17,7 +17,7 @@
         type: href.charAt(0) === 't' ? 'phone' : 'email',
         place: el.closest('header') ? 'header' : el.closest('.mob-menu') ? 'menu' : el.closest('footer') ? 'footer' : 'page'
       });
-    } else if (el.dataset.tier) { // line-up tabs, hero strip and "Pieteikt …" buttons
+    } else if (el.dataset.tier) { // line-up rows, hero strip and "Pieteikt …" buttons
       track('lineup_select', { lineup: el.dataset.tier, action: el.classList.contains('book') ? 'book' : 'view' });
     } else if (!played && el.closest('#vid, #alt-vid')) { // first click only; the muted background loop is not counted
       played = true; track('video_play');

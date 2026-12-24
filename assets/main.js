@@ -1,7 +1,7 @@
 // Henrix Band — henrix.lv. Vanilla port of the Claude Design component logic in
 // _source/Henrix Band Website.dc.html — timings, thresholds and states mirror it 1:1.
 // Shared by the main page and the service pages (/kazam/ …): every section below is optional,
-// so a page may leave out any component (tabs, video, quote, hero) without breaking the rest. The enquiry form is in form.js.
+// so a page may leave out any component (video, quote, hero) without breaking the rest. The enquiry form is in form.js.
 (function () {
   'use strict';
   var EASE = 'cubic-bezier(.22,.61,.36,1)';
@@ -78,40 +78,8 @@
     window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 72, behavior: reduced() ? 'auto' : 'smooth' });
   }
 
-  // ---- tiers ----
-  var TIERS = ['essential', 'live', 'full'];
-  var FORM_TIER = { essential: 'Essential', live: 'Live+', full: 'Full Experience' };
-  var panel = $('#sastavs-panel'), panelBar = $('#panel-bar');
-  var cur = null;
-  function selectTier(id, focus) {
-    if (!panel) return;
-    var prev = cur; cur = id;
-    $$('.tab').forEach(function (t) {
-      var on = t.dataset.tier === id;
-      t.setAttribute('aria-selected', on ? 'true' : 'false'); t.tabIndex = on ? 0 : -1;
-      if (on && focus) t.focus();
-    });
-    var body = null;
-    $$('.tier-panel').forEach(function (p) { p.hidden = p.dataset.tier !== id; if (!p.hidden) body = p; });
-    panel.setAttribute('aria-labelledby', 'tab-' + id);
-    if (panelBar) panelBar.className = 'bar bg-' + id;
-    $$('[data-glow]').forEach(function (g) { g.classList.toggle('on', g.dataset.glow === id); });
-    if (prev && prev !== id) {
-      anim(body, [{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: EASE });
-      anim($('.big-n', body), [{ transform: 'translateY(18%)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 620, easing: EASE });
-    }
-  }
-  selectTier('full'); // default line-up: Henrix Full Experience
-  $$('.tab').forEach(function (t) { t.addEventListener('click', function () { selectTier(t.dataset.tier); }); });
-  var tablist = $('.tablist');
-  if (tablist) tablist.addEventListener('keydown', function (e) {
-    var i = TIERS.indexOf(cur), ni = null;
-    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') ni = (i + 1) % 3;
-    else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') ni = (i + 2) % 3;
-    else if (e.key === 'Home') ni = 0; else if (e.key === 'End') ni = 2;
-    if (ni === null) return; e.preventDefault(); selectTier(TIERS[ni], true);
-  });
-  $$('.tier-jump').forEach(function (a) { a.addEventListener('click', function (e) { e.preventDefault(); selectTier(a.dataset.tier); scrollToId('sastavi'); }); });
+  // ---- line-ups: "Pieteikt …" buttons preselect the line-up in the form ----
+  var FORM_TIER = { duo: 'Duets', essential: 'Essential', live: 'Live+', full: 'Full Experience' };
   $$('.book').forEach(function (a) {
     a.addEventListener('click', function (e) {
       e.preventDefault();
@@ -124,20 +92,6 @@
   $$('[data-event]').forEach(function (a) {
     a.addEventListener('click', function () {
       var sel = $('#enquiry select[name=Pasākums]'); if (sel) sel.value = a.dataset.event;
-    });
-  });
-
-  // ---- programme sets ----
-  var timeline = $('.timeline');
-  if (timeline) $$('.seg-toggle button').forEach(function (b) {
-    b.addEventListener('click', function () {
-      var n = +b.dataset.sets;
-      $$('.seg-toggle button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
-      $$('.seg', timeline).forEach(function (s, i) {
-        s.classList.toggle('off', i >= n);
-        $('.lbl', s).textContent = n === 3 ? '50 min' : T((i + 1) + '. sets', 'Set ' + (i + 1));
-      });
-      timeline.setAttribute('aria-label', n === 3 ? T('Programma: trīs seti pa 50 minūtēm', 'Programme: three sets of 50 minutes') : T('Programma: četri īsāki seti', 'Programme: four shorter sets'));
     });
   });
 
