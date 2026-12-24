@@ -32,8 +32,9 @@
 <link rel="preload" as="image" href="/assets/img/corporate-stage-861.webp" imagesrcset="/assets/img/corporate-stage-640.webp 640w, /assets/img/corporate-stage-861.webp 861w" imagesizes="100vw" fetchpriority="high">
 <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/BarlowCondensed-600-latin.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/Barlow-400-latin.woff2" crossorigin>
-<link rel="stylesheet" href="/assets/styles.css?v=20261224a">
-<script src="/assets/main.js?v=20261222b" defer></script>
+<link rel="stylesheet" href="/assets/styles.css?v=20261224b">
+<script src="/assets/main.js?v=20261224a" defer></script>
+<script src="/assets/form.js?v=20261224a" defer></script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -190,6 +191,7 @@
       <a class="btn btn-primary" href="#pieteikt">Pārbaudīt datumu</a>
     </nav>
     <nav class="lang" aria-label="Valoda / Language"><a href="/korporativajiem-pasakumiem/" hreflang="lv" lang="lv" aria-current="page">LV</a><a href="/en/corporate-events/" hreflang="en" lang="en">EN</a></nav>
+    <a class="tel-btn" href="tel:+37125972689" aria-label="Zvanīt: +371 25 972 689"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2Z"/></svg></a>
     <button type="button" class="menu-btn" aria-expanded="false" aria-controls="mob-menu"><span class="menu-lbl">Izvēlne</span><span class="burger" aria-hidden="true"><span></span><span></span></span></button>
   </div>
 </header>
@@ -204,7 +206,10 @@
   </nav>
   <a class="mob-alt" href="/alternative/" hreflang="lv">Henri<span>x</span> <span>Alternative</span> →</a>
   <nav class="lang mob-lang" aria-label="Valoda / Language"><a href="/korporativajiem-pasakumiem/" hreflang="lv" lang="lv" aria-current="page">LV</a><a href="/en/corporate-events/" hreflang="en" lang="en">EN</a></nav>
-  <a class="btn btn-primary" href="#pieteikt">Pārbaudīt datumu</a>
+  <div class="mob-cta">
+    <a class="btn btn-primary" href="#pieteikt">Pārbaudīt datumu</a>
+    <a class="btn btn-ghost" href="tel:+37125972689">Zvanīt +371 25 972 689</a>
+  </div>
 </div>
 
 <main id="saturs">
@@ -375,9 +380,10 @@
     <p class="direct" data-reveal><a href="mailto:henrixband@gmail.com">henrixband@gmail.com</a><a href="tel:+37125972689">+371 25 972 689</a></p>
 
     <!-- Form backend: FormSubmit.co (JS posts to its /ajax/ endpoint; without JS the browser posts here). Origin is allowed in CSP connect-src + form-action. -->
-    <form class="enquiry" id="enquiry" method="post" action="https://formsubmit.co/henrixband@gmail.com" aria-describedby="form-note">
+    <form class="enquiry" id="enquiry" data-enquiry method="post" action="https://formsubmit.co/henrixband@gmail.com" aria-describedby="form-note">
       <input type="hidden" name="_subject" value="Henrix Band — jauns uzņēmuma pasākuma pieprasījums">
       <input type="hidden" name="_template" value="table">
+      <input type="hidden" name="Programma" value="Henrix Band">
       <input type="hidden" name="Valoda" value="LV">
       <input type="hidden" name="Lapa" value="/korporativajiem-pasakumiem/">
       <div class="f-cards">
@@ -385,22 +391,10 @@
           <span class="bar bg-essential" aria-hidden="true"></span>
           <span class="f-lbl">Pasākuma datums *</span>
           <input class="f-in" type="date" name="Datums" required aria-describedby="err-date">
-          <span class="f-err" id="err-date" role="alert"></span>
+          <span class="f-err" id="err-date" data-err="date" role="alert"></span>
         </label>
         <label class="f-card" data-reveal data-reveal-delay="60">
           <span class="bar bg-live" aria-hidden="true"></span>
-          <span class="f-lbl">Norises vieta</span>
-          <input class="f-in" type="text" name="Vieta" placeholder="piem., Rīga" autocomplete="address-level2">
-          <span class="f-err"></span>
-        </label>
-        <label class="f-card" data-reveal data-reveal-delay="120">
-          <span class="bar bg-purple" aria-hidden="true"></span>
-          <span class="f-lbl">Aptuvenais viesu skaits</span>
-          <input class="f-in" type="number" inputmode="numeric" min="1" name="Viesi" placeholder="piem., 120">
-          <span class="f-err"></span>
-        </label>
-        <label class="f-card" data-reveal data-reveal-delay="180">
-          <span class="bar bg-full" aria-hidden="true"></span>
           <span class="f-lbl">Pasākuma veids</span>
           <select class="f-in" name="Pasākums">
             <option value="">izvēlieties</option>
@@ -408,9 +402,46 @@
           </select>
           <span class="f-err"></span>
         </label>
+        <label class="f-card" data-reveal data-reveal-delay="120">
+          <span class="bar bg-purple" aria-hidden="true"></span>
+          <span class="f-lbl">Norises vieta</span>
+          <input class="f-in" type="text" name="Vieta" placeholder="piem., Rīga" autocomplete="address-level2">
+          <span class="f-err"></span>
+        </label>
+        <label class="f-card" data-reveal data-reveal-delay="180">
+          <span class="bar bg-full" aria-hidden="true"></span>
+          <span class="f-lbl">Aptuvenais viesu skaits</span>
+          <input class="f-in" type="number" inputmode="numeric" min="1" name="Viesi" placeholder="piem., 120">
+          <span class="f-err"></span>
+        </label>
       </div>
 
-      <fieldset data-reveal>
+      <div class="f-contact" data-reveal>
+        <label>
+          <span class="f-lbl">Vārds *</span>
+          <input class="f-in" type="text" name="Kontaktpersona" autocomplete="name" required aria-describedby="err-name">
+          <span class="f-err" id="err-name" data-err="name" role="alert"></span>
+        </label>
+        <label>
+          <span class="f-lbl">E-pasts</span>
+          <input class="f-in" type="email" name="email" autocomplete="email" required aria-describedby="err-contact">
+          <span class="f-err" id="err-contact" data-err="contact" role="alert"></span>
+        </label>
+        <label>
+          <span class="f-lbl">Tālrunis</span>
+          <input class="f-in" type="tel" name="Tālrunis" autocomplete="tel" aria-describedby="err-contact err-phone">
+          <span class="f-err" id="err-phone" data-err="phone" role="alert"></span>
+        </label>
+      </div>
+      <p class="f-hint" data-reveal>* Obligāti lauki. Pietiek ar e-pastu vai tālruni.</p>
+      <label class="f-msg" data-reveal>
+        <span class="f-lbl">Papildu informācija</span>
+        <textarea class="f-in" name="Ziņa" rows="3" maxlength="3000" placeholder="piem., vakara plāns, runas un apbalvošana, programma angļu valodā"></textarea>
+      </label>
+      <details class="f-more" data-reveal>
+        <summary>Sastāvs un kā par mums uzzinājāt (nav obligāti)</summary>
+        <div class="f-more-body">
+      <fieldset>
         <legend class="f-lbl">Sastāvs</legend>
         <div class="f-tiers">
           <label class="f-tier duo"><input type="radio" name="Sastāvs" value="Duets"><span><span class="t-name">Duets</span><span class="t-sub">2 mūziķi</span></span></label>
@@ -420,23 +451,6 @@
           <label class="f-tier help"><input type="radio" name="Sastāvs" value="Palīdziet izvēlēties"><span><span class="t-name">Palīdziet izvēlēties</span><span class="t-sub">ieteiksim piemērotāko</span></span></label>
         </div>
       </fieldset>
-
-      <div class="f-contact" data-reveal>
-        <label>
-          <span class="f-lbl">Vārds, uzvārds *</span>
-          <input class="f-in" type="text" name="Kontaktpersona" autocomplete="name" required aria-describedby="err-name">
-          <span class="f-err" id="err-name" role="alert"></span>
-        </label>
-        <label>
-          <span class="f-lbl">E-pasts</span>
-          <input class="f-in" type="email" name="email" autocomplete="email" required aria-describedby="err-contact">
-          <span class="f-err" id="err-contact" role="alert"></span>
-        </label>
-        <label>
-          <span class="f-lbl">Tālrunis</span>
-          <input class="f-in" type="tel" name="Tālrunis" autocomplete="tel" aria-describedby="err-contact">
-          <span class="f-err"></span>
-        </label>
         <label>
           <span class="f-lbl">Kā par mums uzzinājāt?</span>
           <select class="f-in" name="Uzzināja">
@@ -445,23 +459,25 @@
           </select>
           <span class="f-err"></span>
         </label>
-      </div>
+        </div>
+      </details>
       <label class="hp" aria-hidden="true">Neaizpildīt<input type="text" name="_honey" tabindex="-1" autocomplete="off"></label>
 
       <div class="f-foot" data-reveal>
-        <p id="form-note">Pārbaudīsim, vai datums ir brīvs, palīdzēsim izvēlēties sastāvu un vienosimies par programmu.</p>
-        <button type="submit" class="btn btn-primary">Nosūtīt pieprasījumu</button>
+        <p id="form-note">Pieteikums neuzliek saistības. Pārbaudīsim, vai datums ir brīvs, palīdzēsim izvēlēties sastāvu un vienosimies par programmu.</p>
+        <button type="submit" class="btn btn-primary">Pārbaudīt datumu →</button>
       </div>
-      <p class="f-status" id="f-status" role="alert"></p>
-      <p class="f-privacy">Pieprasījumu nosūtām ar FormSubmit starpniecību, un jūsu datus izmantojam tikai, lai uz to atbildētu. Kopā ar to saņemam lapas adresi un reklāmas saites atzīmes (UTM), ja tādas ir; sīkdatnes neizmantojam.</p>
+      <p class="f-status" id="f-status" data-status role="alert"></p>
+      <p class="f-privacy">Pieprasījumu nosūtām ar FormSubmit starpniecību, un jūsu kontaktus izmantojam tikai, lai uz to atbildētu. Vairāk <a href="/privatums/" target="_blank">privātuma politikā</a>.</p>
     </form>
 
-    <div class="sent" id="sent" tabindex="-1" role="status" hidden>
+    <div class="sent" id="sent" data-sent tabindex="-1" role="status" hidden>
       <span class="bar" aria-hidden="true"></span>
       <p class="eyebrow accent">Pieprasījums saņemts</p>
-      <p class="big">Paldies<span id="sent-name"></span></p>
-      <p class="lead">Pārbaudīsim pieejamību<span id="sent-date"></span>, palīdzēsim izvēlēties sastāvu un vienosimies par programmu.</p>
-      <button type="button" class="link-line" id="sent-reset">Sūtīt vēl vienu pieprasījumu</button>
+      <p class="big">Paldies<span data-sent-name></span></p>
+      <p class="lead">Pārbaudīsim pieejamību<span data-sent-date></span>, palīdzēsim izvēlēties sastāvu un vienosimies par programmu.</p>
+      <p><strong>Datums vēl nav rezervēts.</strong> Vispirms sazināsimies ar jums.</p>
+      <button type="button" class="link-line" data-again>Sūtīt vēl vienu pieprasījumu</button>
     </div>
   </div>
 </section>
@@ -489,6 +505,7 @@
       <a href="mailto:henrixband@gmail.com">henrixband@gmail.com</a>
       <a href="tel:+37125972689">+371 25 972 689</a>
       <a href="https://www.youtube.com/watch?v=CZxHxjbiefg" target="_blank" rel="noopener">Promo video YouTube</a>
+      <a href="/privatums/">Privātuma politika</a>
       <span>© 2026 Henrix Band</span>
     </div>
   </div>

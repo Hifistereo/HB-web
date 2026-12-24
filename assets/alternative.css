@@ -83,8 +83,13 @@ section[id]{scroll-margin-top:72px}
 @media (max-width:767px){html.js .site-header .bar>.lang{display:none}}
 @media (max-width:479px){.lang a{padding:10px 5px}}
 .menu-btn{display:none;background:transparent;border:1px solid #4A3E3E;color:var(--r-bone);height:44px;padding:0 16px;align-items:center;gap:10px;font:700 12px/1 var(--font-body);letter-spacing:.18em;text-transform:uppercase;cursor:pointer}
-@media (max-width:860px){html.js .menu-btn{display:flex}}
+/* call button, as in styles.css .tel-btn */
+.tel-btn{display:none;width:44px;height:44px;flex:none;align-items:center;justify-content:center;border:1px solid #4A3E3E;color:var(--r-bone)}
+.tel-btn:hover{border-color:var(--r-bone);color:var(--r-bone)}
+@media (max-width:860px){html.js .menu-btn,html.js .tel-btn{display:flex}}
 @media (max-width:767px){.menu-btn .menu-lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.menu-btn{width:44px;justify-content:center;padding:0}}
+@media (max-width:479px){.site-header .bar{gap:8px}.brands .wordmark{font-size:4vw}}
+@media (max-width:359px){html.js .tel-btn{display:none}.brands .wordmark{font-size:15px}}
 .burger{display:flex;flex-direction:column;gap:5px;width:18px}
 .burger span{height:1.5px;background:var(--r-bone);transition:transform 220ms var(--ease)}
 .menu-btn[aria-expanded=true] .burger span:first-child{transform:translateY(3.25px) rotate(45deg)}
@@ -95,7 +100,8 @@ section[id]{scroll-margin-top:72px}
 .mob-menu nav a span{font:500 15px/1 var(--font-display);color:var(--r-red);width:24px}
 .mob-menu .mob-band{align-self:flex-start;margin-top:28px;font:600 28px/1 var(--font-display);letter-spacing:.06em;text-transform:uppercase;color:#F2F1F8;text-decoration:none;padding:8px 0;border-bottom:2px solid #46A6EC}
 .mob-menu .mob-band span{background:linear-gradient(180deg,#46A6EC 0%,#6260F8 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
-.mob-menu .r-btn{margin-top:40px;min-height:56px}
+.mob-cta{display:flex;flex-direction:column;gap:12px;margin-top:40px}
+.mob-menu .r-btn{min-height:56px}
 .mob-menu .mob-lang{display:none;flex-direction:row;margin-top:24px}
 .mob-menu .mob-lang a{display:inline-block;gap:0;font:500 15px/1 var(--font-body);letter-spacing:.16em;text-transform:uppercase;padding:12px 8px;border:0;color:var(--r-body)}
 .mob-menu .mob-lang a[aria-current]{color:var(--r-bone)}
@@ -220,19 +226,18 @@ section[id]{scroll-margin-top:72px}
 .r-price{display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--r-rule);padding-top:24px;margin-top:8px}
 .r-price .v{font:600 34px/1 var(--font-display);text-transform:uppercase;color:var(--r-bone)}
 .r-direct{display:flex;flex-wrap:wrap;gap:8px 24px;font-weight:700}
-.r-form{display:grid;grid-template-columns:1fr 1fr;gap:28px 24px;align-content:start}
+.r-form{scroll-margin-top:96px;display:grid;grid-template-columns:1fr 1fr;gap:28px 24px;align-content:start}
 .r-field{display:flex;flex-direction:column;gap:10px}
 .r-field.wide{grid-column:1 / -1}
 .r-field input,.r-field select,.r-field textarea{width:100%;background:transparent;border:0;border-bottom:1px solid var(--r-line);border-radius:0;color:var(--r-bone);font:300 18px/1.4 var(--font-body);padding:10px 0;outline:none;transition:border-color .18s var(--ease)}
 .r-field select{background:var(--r-card);padding:10px 4px}
 .r-field select option{background:var(--r-card);color:var(--r-bone)}
 .r-field textarea{line-height:1.5;resize:vertical}
-.r-field input::placeholder{color:#8A807A}
+.r-field input::placeholder,.r-field textarea::placeholder{color:#8A807A}
 .r-field input:focus,.r-field select:focus,.r-field textarea:focus{border-bottom-color:var(--r-red)}
 .r-field input:focus-visible,.r-field select:focus-visible,.r-field textarea:focus-visible{outline:2px solid var(--r-red);outline-offset:4px}
 .r-field [aria-invalid=true]{border-bottom-color:var(--r-red)}
 input[type=date]{color-scheme:dark}
-input[type=date]::-webkit-calendar-picker-indicator{filter:invert(.85)}
 .r-err{font-size:14px;line-height:1.4;color:#FF6A60;min-height:0}
 .r-err:empty{display:none}
 .r-form .r-btn{grid-column:1 / -1;justify-self:start;margin-top:8px;padding:20px 36px}

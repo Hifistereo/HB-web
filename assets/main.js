@@ -1,7 +1,7 @@
 // Henrix Band — henrix.lv. Vanilla port of the Claude Design component logic in
 // _source/Henrix Band Website.dc.html — timings, thresholds and states mirror it 1:1.
 // Shared by the main page and the service pages (/kazam/ …): every section below is optional,
-// so a page may leave out any component (tabs, video, quote, hero, form) without breaking the rest.
+// so a page may leave out any component (tabs, video, quote, hero) without breaking the rest. The enquiry form is in form.js.
 (function () {
   'use strict';
   var EASE = 'cubic-bezier(.22,.61,.36,1)';
@@ -115,7 +115,8 @@
   $$('.book').forEach(function (a) {
     a.addEventListener('click', function (e) {
       e.preventDefault();
-      var r = $('#enquiry input[name=Sastāvs][value="' + FORM_TIER[a.dataset.tier] + '"]'); if (r) r.checked = true;
+      var r = $('#enquiry input[name=Sastāvs][value="' + FORM_TIER[a.dataset.tier] + '"]');
+      if (r) { r.checked = true; var more = r.closest('details'); if (more) more.open = true; } // the line-ups are in a closed "more" block
       scrollToId('pieteikt');
     });
   });
@@ -217,78 +218,6 @@
       renderVid();
     });
   }
-
-  // ---- enquiry form ----
-  var form = $('#enquiry'), sent = $('#sent'), status = $('#f-status'), errors = {};
-  var F = function (n) { return form.elements[n]; };
-  function initForm() {
-    form.noValidate = true; // custom validation below; native checks stay on when JS is off
-    F('email').required = false; // without JS the e-mail is required; with JS e-mail OR phone is enough
-    function validate() {
-      var e = {}, email = F('email').value.trim(), phone = F('Tālrunis').value.trim();
-      if (!F('Datums').value) e.date = T('Norādiet pasākuma datumu.', 'Please enter the event date.');
-      if (!F('Kontaktpersona').value.trim()) e.name = T('Norādiet savu vārdu.', 'Please enter your name.');
-      if (!email && !phone) e.contact = T('Norādiet e-pastu vai tālruni.', 'Please enter an e-mail or phone number.');
-      else if (email && !/^\S+@\S+\.\S+$/.test(email)) e.contact = T('Pārbaudiet e-pasta adresi.', 'Please check the e-mail address.');
-      return e;
-    }
-    function showErrors() {
-      $('#err-date').textContent = errors.date || ''; $('#err-name').textContent = errors.name || ''; $('#err-contact').textContent = errors.contact || '';
-      F('Datums').setAttribute('aria-invalid', errors.date ? 'true' : 'false');
-      F('Kontaktpersona').setAttribute('aria-invalid', errors.name ? 'true' : 'false');
-      F('email').setAttribute('aria-invalid', errors.contact ? 'true' : 'false');
-      F('Tālrunis').setAttribute('aria-invalid', errors.contact ? 'true' : 'false');
-    }
-    // as in the original: editing only clears errors that are now fixed, it never adds new ones
-    // a previous send error no longer applies once the form changes
-    function clearStatus() { status.textContent = ''; status.classList.remove('info'); }
-    form.addEventListener('input', function () {
-      clearStatus();
-      if (!Object.keys(errors).length) return;
-      var v = validate();
-      ['date', 'name', 'contact'].forEach(function (k) { if (!v[k]) delete errors[k]; });
-      showErrors();
-    });
-    form.addEventListener('submit', function (ev) {
-      ev.preventDefault();
-      clearStatus();
-      var v = validate();
-      if (Object.keys(v).length) { errors = v; showErrors(); F(v.date ? 'Datums' : v.name ? 'Kontaktpersona' : 'email').focus(); return; }
-      errors = {}; showErrors();
-      var btn = $('button[type=submit]', form); btn.disabled = true;
-      var data = new FormData(form), d = dmy(F('Datums').value);
-      data.set('Datums', d);
-      data.set('_subject', F('_subject').value.replace(/ \(EN\)$/, '') + ' (' + d + (EN ? ', EN' : '') + ')');
-      addSource(data);
-      // only an explicit success counts: FormSubmit can answer 200 with success "false" (e.g. before activation)
-      fetch(form.action.replace('formsubmit.co/', 'formsubmit.co/ajax/'), { method: 'POST', body: data, headers: { Accept: 'application/json' } })
-        .then(function (r) { return r.json(); })
-        .then(function (j) { if (!j || (j.success !== true && j.success !== 'true')) throw new Error('not sent'); onSent(); })
-        .catch(function () { status.textContent = T('Neizdevās nosūtīt. Lūdzu, mēģiniet vēlreiz vai sazinieties ar mums tieši: henrixband@gmail.com, +371 25 972 689.', 'Sending failed. Please try again or contact us directly: henrixband@gmail.com, +371 25 972 689.'); })
-        .then(function () { btn.disabled = false; });
-    });
-    // where the enquiry came from: this page, plus UTM tags if they are in its address (nothing is stored in the browser)
-    function addSource(data) {
-      data.set('Lapa', location.pathname);
-      if (!window.URLSearchParams) return;
-      var q = new URLSearchParams(location.search);
-      ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'].forEach(function (k) {
-        var v = (q.get(k) || '').trim(); if (v) data.set(k, v.slice(0, 200));
-      });
-    }
-    function dmy(iso) { return iso ? iso.split('-').reverse().join('.') : ''; }
-    function onSent() {
-      var first = F('Kontaktpersona').value.trim().split(' ')[0] || '', d = F('Datums').value;
-      $('#sent-name').textContent = ', ' + first;
-      $('#sent-date').textContent = (EN ? ' for ' : ' ') + dmy(d);
-      form.hidden = true; sent.hidden = false;
-      sent.focus({ preventScroll: true });
-      anim(sent, [{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }], { duration: 520, easing: EASE });
-    }
-    var again = $('#sent-reset');
-    if (again) again.addEventListener('click', function () { form.reset(); errors = {}; showErrors(); clearStatus(); sent.hidden = true; form.hidden = false; });
-  }
-  if (form && sent && status) initForm();
 
   // ---- quote: one span per word (split on plain spaces; "programma&nbsp;—" stays one word) ----
   var quote = $('[data-quote]'), words = [];
