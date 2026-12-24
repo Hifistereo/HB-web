@@ -1,18 +1,23 @@
-/* /setlists/ page: song choice, setlist editing, sending. Songs: setlist-songs.js, ordering: setlist-engine.js. */
+/* /setlists/ (body[data-client]: pick songs, see an example, send) and /setlists/grupai/ (band: full setlist editor).
+   Songs: setlist-songs.js, ordering: setlist-engine.js. The client's e-mail carries a link that opens the choice in the band editor. */
 (function () {
   'use strict';
   var E = window.HenrixSetlist, SONGS = window.HENRIX_SONGS, byId = {}, $ = function (id) { return document.getElementById(id); };
   SONGS.forEach(function (s) { byId[s.id] = s; });
   var PREVIEW = document.body.hasAttribute('data-preview'); // copy published outside henrix.lv: nothing can be sent
-  var KEY = 'henrix-setlist-1', FIRST = 20;
+  var CLIENT = document.body.hasAttribute('data-client'), MAX_WANT = 10, MAX_BAN = 5;
+  var KEY = CLIENT ? 'henrix-songs-1' : 'henrix-setlist-1', FIRST = 20;
+  function on(id, type, fn) { if ($(id)) $(id).addEventListener(type, fn); }
   function fresh(p) { return { sets: p === 'A' ? 2 : 3, mood: 'dinner', lang: 'mix', want: [], ban: [], own: [], order: null, reserve: [], seed: 1 }; }
   var st = { prog: 'B', B: fresh('B'), A: fresh('A') }, undo = [], filter = 'all', all = false, open = null;
   function cur() { return st[st.prog]; }
   function opt() { var c = cur(); return { prog: st.prog, sets: c.sets, mood: c.mood, lang: c.lang }; }
   function setsOf() { return cur().order.map(function (x) { return x.map(function (i) { return byId[i]; }); }); }
   function store(sets) { cur().order = sets.map(function (x) { return x.map(function (s) { return s.id; }); }); }
+  // the client's example is filled only from the current repertoire
+  function songs() { return CLIENT ? SONGS.filter(function (s) { return s.tier === 1 || cur().want.indexOf(s.id) >= 0; }) : SONGS; }
   function rebuild() {
-    var c = cur(), r = E.build(SONGS, opt(), c.want, c.ban, c.seed);
+    var c = cur(), r = E.build(songs(), opt(), c.want, c.ban, c.seed);
     store(r.sets); c.reserve = r.reserve.map(function (s) { return s.id; }); open = null;
   }
 
@@ -25,6 +30,7 @@
     if (['mix', 'lv', 'en', 'only'].indexOf(c.lang) >= 0) d.lang = c.lang;
     var ok = function (i) { return byId[i] && E.inProg(byId[i], p); };
     d.want = (c.want || []).filter(ok); d.ban = (c.ban || []).filter(function (i) { return ok(i) && d.want.indexOf(i) < 0; });
+    if (CLIENT) { d.want.length = Math.min(d.want.length, MAX_WANT); d.ban.length = Math.min(d.ban.length, MAX_BAN); }
     d.own = (c.own || []).filter(function (x) { return typeof x === 'string' && x.trim(); }).slice(0, 20).map(function (x) { return x.slice(0, 100); });
     d.seed = +c.seed || 1;
     if (Array.isArray(c.order) && c.order.length === d.sets && c.order.every(function (x) {
@@ -38,10 +44,11 @@
     q.set('p', st.prog); q.set('s', c.sets); q.set('m', c.mood); q.set('l', c.lang);
     q.set('w', c.want.join('-')); q.set('b', c.ban.join('-')); q.set('o', c.order.map(function (x) { return x.join('-'); }).join('_'));
     c.own.forEach(function (x) { q.append('x', x); });
-    return location.origin + location.pathname + '#' + q;
+    return location.origin + '/setlists/grupai/#' + q;
   }
   function load() {
     try { var j = JSON.parse(localStorage.getItem(KEY)); if (j && j.B && j.A) st = { prog: j.prog === 'A' ? 'A' : 'B', B: clean('B', j.B), A: clean('A', j.A) }; } catch (e) { /* start fresh */ }
+    if (CLIENT) { st.prog = /^\?alternative\b/.test(location.search) || location.hash === '#alternative' ? 'A' : 'B'; return; } // Alternative has its own link
     var h = new URLSearchParams(location.hash.slice(1)), p = h.get('p');
     if (p === 'A' || p === 'B') {
       st.prog = p;
@@ -60,7 +67,7 @@
   function drop(a, i) { var k = a.indexOf(i); if (k >= 0) a.splice(k, 1); return k >= 0; }
   function find(id) { var o = cur().order; for (var k = 0; k < o.length; k++) { var i = o[k].indexOf(id); if (i >= 0) return [k, i]; } return null; }
   function replace(k, i) {
-    var c = cur(), sets = setsOf(), s = E.suggest(SONGS, opt(), sets, k, i, c.want, c.ban)[0];
+    var c = cur(), sets = setsOf(), s = E.suggest(songs(), opt(), sets, k, i, c.want, c.ban)[0];
     if (s) c.order[k][i] = s.id; else if (c.order[k].length > 1) c.order[k].splice(i, 1);
   }
   function fromReserve() { // a slot got free: bring in waiting songs
@@ -115,6 +122,7 @@
     var c = cur(), q = plain($('q').value), pool = SONGS.filter(function (s) { return E.inProg(s, st.prog); });
     var list = pool.filter(function (s) {
       var f = filter === 'all' || (filter === 'lv' ? s.lang === 'LV' : filter === 'en' ? s.lang !== 'LV' : filter === 'dance' ? s.d >= 4 : filter === 'slow' ? s.e <= 2 : c.want.indexOf(s.id) >= 0 || c.ban.indexOf(s.id) >= 0);
+      if (CLIENT && s.tier > 1 && !q && filter !== 'mine') return false; // older songs only through search
       return f && (!q || plain(s.t + ' ' + s.a).indexOf(q) >= 0);
     }).sort(function (a, b) { return a.tier - b.tier || a.t.replace(/^\(/, '').localeCompare(b.t.replace(/^\(/, ''), 'lv'); });
     var short = !all && !q && filter !== 'mine' && list.length > FIRST, ul = $('songs'); ul.textContent = '';
@@ -127,7 +135,8 @@
     });
     if (!list.length) ul.appendChild(el('li', 'sl-empty', filter === 'mine' && !q ? 'Vēl nekas nav atzīmēts.' : 'Tādas dziesmas sarakstā nav. Ierakstiet to zemāk.'));
     $('more').hidden = !short; $('more').textContent = 'Rādīt visas (' + list.length + ')';
-    $('count').textContent = plural(pool.length, 'dziesma', 'dziesmas') + '. Obligāti: ' + c.want.length + ', nespēlēt: ' + c.ban.length + '.';
+    $('count').textContent = CLIENT ? 'Obligāti: ' + c.want.length + ' no ' + MAX_WANT + ', nespēlēt: ' + c.ban.length + ' no ' + MAX_BAN + '.'
+      : plural(pool.length, 'dziesma', 'dziesmas') + '. Obligāti: ' + c.want.length + ', nespēlēt: ' + c.ban.length + '.';
     $('bar-count').textContent = plural(c.want.length, 'dziesma izvēlēta', 'dziesmas izvēlētas');
     $('chips').textContent = '';
     FILTERS.forEach(function (f) { var b = btn('', f[1], 'filter', null, filter === f[0]); b.dataset.f = f[0]; $('chips').appendChild(b); });
@@ -148,7 +157,7 @@
   }
   function renderSets() {
     var c = cur(), sets = setsOf(), box = $('sets'), w = $('warn'); box.textContent = ''; w.textContent = '';
-    warnings(sets).forEach(function (t) { w.appendChild(el('p', 'sl-warn', t)); });
+    if (!CLIENT) warnings(sets).forEach(function (t) { w.appendChild(el('p', 'sl-warn', t)); });
     sets.forEach(function (set, k) {
       var d = el('div', 'sl-set'), h = el('h3', '', (k + 1) + '. sets'); h.appendChild(el('small', '', '~' + E.minutes(set) + ' min')); d.appendChild(h);
       var g = el('div', 'curve'); g.setAttribute('aria-hidden', 'true');
@@ -156,27 +165,27 @@
       var ol = el('ol');
       set.forEach(function (s, i) {
         var li = el('li', c.want.indexOf(s.id) >= 0 ? 'is-want' : ''), row = el('div', 'sl-row'), a = el('div', 'acts'); li.dataset.k = k; li.dataset.i = i;
-        row.appendChild(el('span', 'n', i + 1)); row.appendChild(name(s, true));
+        row.appendChild(el('span', 'n', i + 1)); row.appendChild(name(s, !CLIENT)); li.appendChild(row); ol.appendChild(li);
+        if (CLIENT) return;
         var up = btn('t sq', '↑', 'up', 'Agrāk: ' + s.t), dn = btn('t sq', '↓', 'down', 'Vēlāk: ' + s.t);
         up.disabled = !k && !i; dn.disabled = k === sets.length - 1 && i === set.length - 1;
         a.appendChild(up); a.appendChild(dn);
         var sw = btn('t', 'Mainīt', 'swap', 'Mainīt: ' + s.t), isOpen = open === s.id; sw.setAttribute('aria-expanded', isOpen); a.appendChild(sw);
-        row.appendChild(a); li.appendChild(row);
+        row.appendChild(a);
         if (isOpen) {
-          var ul = el('ul', 'sl-alt'), sug = E.suggest(SONGS, opt(), sets, k, i, c.want, c.ban).slice(0, 5);
+          var ul = el('ul', 'sl-alt'), sug = E.suggest(songs(), opt(), sets, k, i, c.want, c.ban).slice(0, 5);
           sug.forEach(function (x) { var l = el('li'), b = btn('', x.t + ' ', 'pick'); b.dataset.to = x.id; b.appendChild(el('small', '', [x.a, ENERGY[x.e], x.tier > 1 ? 'pēc vienošanās' : ''].filter(Boolean).join(' · '))); l.appendChild(b); ul.appendChild(l); });
           if (!sug.length) ul.appendChild(el('li', 'sl-empty', 'Citu piemērotu dziesmu sarakstā nav.'));
           li.appendChild(ul);
         }
-        ol.appendChild(li);
       });
       d.appendChild(ol); box.appendChild(d);
     });
-    $('undo').disabled = !undo.length;
+    if ($('undo')) $('undo').disabled = !undo.length;
   }
   function render() {
     var c = cur(), alt = st.prog === 'A';
-    document.body.classList.toggle('alt', alt); $('brand-name').textContent = alt ? 'Alternative' : 'Band'; $('set3').hidden = alt;
+    document.body.classList.toggle('alt', alt); $('brand-name').textContent = alt ? 'Alternative' : 'Band'; if ($('set3')) $('set3').hidden = alt;
     [['prog', st.prog], ['sets', c.sets], ['mood', c.mood], ['lang', c.lang]].forEach(function (x) {
       document.querySelectorAll('input[name=' + x[0] + ']').forEach(function (r) { r.checked = r.value === String(x[1]); });
     });
@@ -196,6 +205,11 @@
   });
   $('songs').addEventListener('click', function (ev) {
     var a = ev.target.dataset.act; if (!a) return; var id = +ev.target.closest('li').dataset.id;
+    var c = cur(), list = a === 'want' ? c.want : c.ban, max = a === 'want' ? MAX_WANT : MAX_BAN; $('limit').textContent = '';
+    if (CLIENT && list.length >= max && list.indexOf(id) < 0) {
+      $('limit').textContent = a === 'want' ? 'Jau izvēlētas ' + max + ' obligātās dziesmas. Lai pievienotu šo, kādu noņemiet.' : 'Var atzīmēt līdz ' + max + ' dziesmām, kuras nespēlēt. Lai pievienotu šo, kādu noņemiet.';
+      return;
+    }
     change(function () { (a === 'want' ? toggleWant : toggleBan)(id); });
     var again = document.querySelector('#songs [data-id="' + id + '"] [data-act=' + a + ']'); if (again) again.focus({ preventScroll: true });
   });
@@ -213,16 +227,16 @@
     change(function () { cur().own.push(v); }); $('own').value = '';
   });
   $('own-list').addEventListener('click', function (ev) { var i = ev.target.dataset.i; if (i != null) { change(function () { cur().own.splice(+i, 1); }); $('own').focus(); } });
-  $('again').addEventListener('click', function () { change(function () { cur().seed++; rebuild(); }); say('Sastādīts cits variants. Obligātās dziesmas palika.'); });
-  $('undo').addEventListener('click', function () { var s = undo.pop(); if (s) { st = JSON.parse(s); open = null; save(); render(); } });
-  $('reset').addEventListener('click', function () { change(function () { st[st.prog] = fresh(st.prog); open = null; }); say('Sākts no jauna. Ja tas bija nejauši, spiediet “Atsaukt”.'); });
+  on('again', 'click', function () { change(function () { cur().seed++; rebuild(); }); say('Sastādīts cits variants. Obligātās dziesmas palika.'); });
+  on('undo', 'click', function () { var s = undo.pop(); if (s) { st = JSON.parse(s); open = null; save(); render(); } });
+  on('reset', 'click', function () { change(function () { st[st.prog] = fresh(st.prog); open = null; }); say('Sākts no jauna. Ja tas bija nejauši, spiediet “Atsaukt”.'); });
   function say(t) { $('msg').textContent = t; }
   function copy(text, done) {
     var fail = function () { say('Neizdevās nokopēt. Mēģiniet citā pārlūkā.'); };
     if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { say(done); }, fail); else fail();
   }
   function lines(k) { return setsOf()[k].map(function (s, i) { return (i + 1) + '. ' + s.t + (s.a ? ' (' + s.a + ')' : '') + (cur().want.indexOf(s.id) >= 0 ? ' *' : ''); }); }
-  function titles(a) { return a.map(function (i) { return byId[i].t; }).join('; '); }
+  function titles(a, note) { return a.map(function (i) { return byId[i].t + (note && byId[i].tier > 1 ? ' (pēc vienošanās)' : ''); }).join('; '); }
   function text() {
     var c = cur(), out = ['Henrix ' + (st.prog === 'A' ? 'Alternative' : 'Band') + ' setlists (* obligātās)'];
     c.order.forEach(function (x, k) { out.push('', (k + 1) + '. sets', lines(k).join('\n')); });
@@ -231,38 +245,46 @@
     if (c.ban.length) out.push('', 'Nespēlēt: ' + titles(c.ban));
     return out.join('\n');
   }
-  $('copy').addEventListener('click', function () { copy(text(), 'Saraksts nokopēts.'); });
-  $('link').hidden = PREVIEW;
-  $('link').addEventListener('click', function () { copy(link(), 'Saite nokopēta. Pēc tās atvērsies tieši šis setlists.'); });
+  on('copy', 'click', function () { copy(text(), 'Saraksts nokopēts.'); });
+  if ($('link')) $('link').hidden = PREVIEW;
+  on('link', 'click', function () { copy(link(), 'Saite nokopēta. Pēc tās atvērsies tieši šis setlists.'); });
 
-  // ---- sending ----
+  // ---- sending (client page) ----
   var form = $('send');
-  function check() {
-    var mail = $('f-email').value.trim(), tel = $('f-tel').value.trim(), n = $('f-name').value.trim() ? '' : 'Norādiet savu vārdu.';
-    var c = !mail && !tel ? 'Norādiet e-pastu vai tālruni.' : mail && !/^\S+@\S+\.\S+$/.test(mail) ? 'Pārbaudiet e-pasta adresi.' : '';
-    $('e-name').textContent = n; $('e-contact').textContent = c;
-    $('f-name').setAttribute('aria-invalid', !!n); $('f-email').setAttribute('aria-invalid', !!c);
-    if (n) $('f-name').focus(); else if (c) $('f-email').focus();
-    return !n && !c;
+  if (form) initForm();
+  function initForm() {
+    function chosen(n) { return document.querySelector('input[name=' + n + ']:checked').parentNode.textContent.trim(); }
+    function check() {
+      var mail = $('f-email').value.trim(), tel = $('f-tel').value.trim(), n = $('f-name').value.trim() ? '' : 'Norādiet savu vārdu.';
+      var c = !mail && !tel ? 'Norādiet e-pastu vai tālruni.' : mail && !/^\S+@\S+\.\S+$/.test(mail) ? 'Pārbaudiet e-pasta adresi.' : '';
+      $('e-name').textContent = n; $('e-contact').textContent = c;
+      $('f-name').setAttribute('aria-invalid', !!n); $('f-email').setAttribute('aria-invalid', !!c);
+      if (n) $('f-name').focus(); else if (c) $('f-email').focus();
+      return !n && !c;
+    }
+    form.addEventListener('submit', function (ev) {
+      ev.preventDefault(); var out = $('f-status'), b = form.querySelector('[type=submit]'); out.textContent = '';
+      if (!check()) return;
+      var c = cur(), d = new FormData(form), day = $('f-date').value.split('-').reverse().join('.'), prog = 'Henrix ' + (st.prog === 'A' ? 'Alternative' : 'Band');
+      if (!c.want.length && !c.ban.length && !c.own.length) { out.textContent = 'Vispirms atzīmējiet vai ierakstiet vismaz vienu dziesmu.'; return; }
+      d.set('Datums', day); d.set('_subject', 'Dziesmu vēlmes — ' + prog + (day ? ' (' + day + ')' : ''));
+      d.set('Programma', prog);
+      d.set('Obligāti', titles(c.want, true) || '—'); d.set('Nespēlēt', titles(c.ban) || '—'); d.set('Savas dziesmas', c.own.join('; ') || '—');
+      d.set('Vakara gaita', chosen('mood')); d.set('Dziesmu valoda', chosen('lang'));
+      d.set('Atvērt kārtotājā', link());
+      if (PREVIEW) {
+        out.textContent = 'Testa kopija: nekas netika nosūtīts. Grupa saņemtu: ' + ['Programma', 'Obligāti', 'Nespēlēt', 'Savas dziesmas', 'Vakara gaita', 'Dziesmu valoda'].map(function (k) { return k + ': ' + d.get(k); }).join('. ') + '. Un saiti, kas to visu atver grupas kārtotājā.';
+        return;
+      }
+      b.disabled = true;
+      // only an explicit success counts: FormSubmit can answer 200 with success "false"
+      fetch(form.action.replace('formsubmit.co/', 'formsubmit.co/ajax/'), { method: 'POST', body: d, headers: { Accept: 'application/json' } })
+        .then(function (r) { return r.json(); })
+        .then(function (j) { if (!j || String(j.success) !== 'true') throw new Error('not sent'); form.hidden = true; $('sent').hidden = false; $('sent').focus(); })
+        .catch(function () { out.textContent = 'Neizdevās nosūtīt. Mēģiniet vēlreiz vai uzrakstiet mums uz henrixband@gmail.com.'; })
+        .then(function () { b.disabled = false; });
+    });
   }
-  form.addEventListener('submit', function (ev) {
-    ev.preventDefault(); var out = $('f-status'), b = form.querySelector('[type=submit]'); out.textContent = '';
-    if (!check()) return;
-    if (PREVIEW) { out.textContent = 'Šī ir testa kopija, tāpēc nekas netika nosūtīts. Īstajā lapā saraksts aizies uz grupas e-pastu.'; return; }
-    var c = cur(), d = new FormData(form), day = $('f-date').value.split('-').reverse().join('.');
-    d.set('Datums', day); d.set('_subject', 'Setlista vēlmes — Henrix ' + (st.prog === 'A' ? 'Alternative' : 'Band') + (day ? ' (' + day + ')' : ''));
-    d.set('Programma', 'Henrix ' + (st.prog === 'A' ? 'Alternative' : 'Band'));
-    d.set('Obligāti', titles(c.want) || '—'); d.set('Nespēlēt', titles(c.ban) || '—'); d.set('Savas dziesmas', c.own.join('; ') || '—');
-    c.order.forEach(function (x, k) { d.set((k + 1) + '. sets', lines(k).join(' / ')); });
-    if (c.reserve.length) d.set('Rezervē', titles(c.reserve));
-    d.set('Setlista saite', link()); b.disabled = true;
-    // only an explicit success counts: FormSubmit can answer 200 with success "false"
-    fetch(form.action.replace('formsubmit.co/', 'formsubmit.co/ajax/'), { method: 'POST', body: d, headers: { Accept: 'application/json' } })
-      .then(function (r) { return r.json(); })
-      .then(function (j) { if (!j || String(j.success) !== 'true') throw new Error('not sent'); form.hidden = true; $('sent').hidden = false; $('sent').focus(); })
-      .catch(function () { out.textContent = 'Neizdevās nosūtīt. Mēģiniet vēlreiz vai nokopējiet sarakstu un atsūtiet uz henrixband@gmail.com.'; })
-      .then(function () { b.disabled = false; });
-  });
 
   load(); if (!cur().order) rebuild(); render();
 })();

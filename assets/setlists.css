@@ -1,4 +1,4 @@
-/* /setlists/ — setlist builder. Loaded after styles.css. body.alt = Henrix Alternative colours. */
+/* /setlists/ and /setlists/grupai/. Loaded after styles.css. body.alt = Henrix Alternative colours. */
 .sl{--card:var(--ink-800);--rule:var(--ink-600);padding-bottom:88px}
 .sl.alt{--cyan:#F0281E;--cyan-400:#FF6A60;--ink-900:#0B0909;--ink-800:#171212;--ink-700:#231B1B;--ink-600:#2E2626;--ink-500:#5A4C4C;--ink-300:#A79D97;--ink-200:#C8C0BA;--ink-50:#F4EFE8;background:#0B0909}
 .sl.alt .wordmark .x{background:none;color:#F0281E}
@@ -85,3 +85,6 @@
   .t{padding:0 9px}
 }
 .acts{display:flex;gap:4px}
+.sl-limit{position:sticky;top:0;z-index:5;background:var(--ink-50);color:var(--ink-900);padding:10px 14px;margin-bottom:10px;font-weight:500;line-height:1.4}
+.sl-limit:empty{display:none}
+#setlists .sl-opts{margin-bottom:28px;grid-template-columns:minmax(0,1fr)}
