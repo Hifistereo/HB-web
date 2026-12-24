@@ -31,8 +31,9 @@
 <link rel="manifest" href="/site.webmanifest">
 <link rel="preload" as="image" href="/assets/img/alt-hero-stage-1024.webp" imagesrcset="/assets/img/alt-hero-stage-640.webp 640w, /assets/img/alt-hero-stage-1024.webp 1024w" imagesizes="(max-width: 860px) 100vw, 68vw" fetchpriority="high">
 <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/BarlowCondensed-600-latin.woff2" crossorigin>
-<link rel="stylesheet" href="/assets/alternative.css?v=20261113a">
-<script src="/assets/alternative.js?v=20261113a" defer></script>
+<link rel="stylesheet" href="/assets/alternative.css?v=20261224a">
+<script src="/assets/alternative.js?v=20261224a" defer></script>
+<script src="/assets/form.js?v=20261224a" defer></script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -78,6 +79,7 @@
       <a class="r-btn sm" href="#rezervet">Rezervēt</a>
     </nav>
     <nav class="lang" aria-label="Valoda / Language"><a href="/alternative/" hreflang="lv" lang="lv" aria-current="page">LV</a><a href="/en/alternative/" hreflang="en" lang="en">EN</a></nav>
+    <a class="tel-btn" href="tel:+37125972689" aria-label="Zvanīt: +371 25 972 689"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2Z"/></svg></a>
     <button type="button" class="menu-btn" aria-expanded="false" aria-controls="alt-menu"><span class="menu-lbl">Izvēlne</span><span class="burger" aria-hidden="true"><span></span><span></span></span></button>
   </div>
 </header>
@@ -91,7 +93,10 @@
   </nav>
   <a class="mob-band" href="/" hreflang="lv">Henri<span>x</span> Band →</a>
   <nav class="lang mob-lang" aria-label="Valoda / Language"><a href="/alternative/" hreflang="lv" lang="lv" aria-current="page">LV</a><a href="/en/alternative/" hreflang="en" lang="en">EN</a></nav>
-  <a class="r-btn" href="#rezervet">Rezervēt datumu</a>
+  <div class="mob-cta">
+    <a class="r-btn" href="#rezervet">Rezervēt datumu</a>
+    <a class="r-btn ghost" href="tel:+37125972689">Zvanīt +371 25 972 689</a>
+  </div>
 </div>
 
 <main id="saturs">
@@ -204,30 +209,32 @@
   </div>
 
   <div class="r-book-form">
-    <!-- FormSubmit.co: JS posts to /ajax/ (see assets/alternative.js); without JS the browser posts here. Allowed in CSP connect-src + form-action. -->
-    <form class="r-form" id="alt-form" data-reveal method="post" action="https://formsubmit.co/henrixband@gmail.com">
+    <!-- FormSubmit.co: JS posts to /ajax/ (see assets/form.js); without JS the browser posts here. Allowed in CSP connect-src + form-action. -->
+    <form class="r-form" id="alt-form" data-enquiry data-reveal method="post" action="https://formsubmit.co/henrixband@gmail.com">
       <input type="hidden" name="_subject" value="Henrix Alternative — jauns pieprasījums">
       <input type="hidden" name="_template" value="table">
       <input type="hidden" name="Programma" value="Henrix Alternative">
       <input type="hidden" name="Valoda" value="LV">
+      <input type="hidden" name="Lapa" value="/alternative/">
       <label class="r-field">
         <span class="r-label">Vārds *</span>
         <input type="text" name="Kontaktpersona" autocomplete="name" required aria-describedby="rerr-name">
-        <span class="r-err" id="rerr-name"></span>
+        <span class="r-err" id="rerr-name" data-err="name"></span>
       </label>
       <label class="r-field">
         <span class="r-label">Datums *</span>
         <input type="date" name="Datums" required aria-describedby="rerr-date">
-        <span class="r-err" id="rerr-date"></span>
+        <span class="r-err" id="rerr-date" data-err="date"></span>
       </label>
       <label class="r-field">
         <span class="r-label">E-pasts</span>
         <input type="email" name="email" autocomplete="email" required aria-describedby="rerr-contact">
-        <span class="r-err" id="rerr-contact"></span>
+        <span class="r-err" id="rerr-contact" data-err="contact"></span>
       </label>
       <label class="r-field">
         <span class="r-label">Tālrunis</span>
-        <input type="tel" name="Tālrunis" autocomplete="tel" aria-describedby="rerr-contact">
+        <input type="tel" name="Tālrunis" autocomplete="tel" aria-describedby="rerr-contact rerr-phone">
+        <span class="r-err" id="rerr-phone" data-err="phone"></span>
       </label>
       <label class="r-field">
         <span class="r-label">Pasākuma veids</span>
@@ -245,8 +252,8 @@
         <input type="text" name="Vieta" placeholder="piem., Rīga, 80 viesi">
       </label>
       <label class="r-field wide">
-        <span class="r-label">Dziesmas, bez kurām nevar</span>
-        <textarea name="Vēlmes" rows="3"></textarea>
+        <span class="r-label">Papildu informācija</span>
+        <textarea name="Ziņa" rows="3" maxlength="3000" placeholder="piem., vakara plāns, dziesmas, bez kurām nevar"></textarea>
       </label>
       <label class="r-field wide">
         <span class="r-label">Kā par mums uzzinājāt?</span>
@@ -256,15 +263,16 @@
         </select>
       </label>
       <label class="hp" aria-hidden="true">Neaizpildīt<input type="text" name="_honey" tabindex="-1" autocomplete="off"></label>
-      <button type="submit" class="r-btn">Sūtīt pieprasījumu</button>
-      <p class="r-status" id="alt-status" role="alert" aria-live="assertive"></p>
-      <p class="r-privacy">Pieprasījumu nosūtām ar FormSubmit starpniecību, un jūsu datus izmantojam tikai, lai uz to atbildētu.</p>
+      <button type="submit" class="r-btn">Pārbaudīt datumu →</button>
+      <p class="r-status" id="alt-status" data-status role="alert" aria-live="assertive"></p>
+      <p class="r-privacy">* Obligāti lauki. Pietiek ar e-pastu vai tālruni. Pieteikums neuzliek saistības.<br>Pieprasījumu nosūtām ar FormSubmit starpniecību, un jūsu kontaktus izmantojam tikai, lai uz to atbildētu. Vairāk <a href="/privatums/" target="_blank">privātuma politikā</a>.</p>
     </form>
 
-    <div class="r-sent" id="alt-sent" tabindex="-1" role="status" hidden>
+    <div class="r-sent" id="alt-sent" data-sent tabindex="-1" role="status" hidden>
       <p class="big">Saņemts.</p>
       <p>Paldies. Atbildēsim vienas darba dienas laikā.</p>
-      <button type="button" class="r-btn ghost sm" id="alt-reset">Sūtīt vēl vienu</button>
+      <p><strong>Datums vēl nav rezervēts.</strong> Vispirms sazināsimies ar jums.</p>
+      <button type="button" class="r-btn ghost sm" data-again>Sūtīt vēl vienu</button>
     </div>
   </div>
 </section>
@@ -273,7 +281,7 @@
 <footer class="r-footer">
   <a class="r-brand alt" href="/alternative/">Henri<span class="x">x</span> <span class="alt">Alternative</span></a>
   <p>Citiem pasākumiem: <a href="/kazam/">Grupa kāzām</a> · <a href="/korporativajiem-pasakumiem/">Grupa uzņēmuma ballei</a> · <a href="/">Henrix Band →</a></p>
-  <p class="r-foot-meta"><a href="mailto:henrixband@gmail.com">henrixband@gmail.com</a><a href="tel:+37125972689">+371 25 972 689</a><span>© 2026 Henrix Band</span></p>
+  <p class="r-foot-meta"><a href="mailto:henrixband@gmail.com">henrixband@gmail.com</a><a href="tel:+37125972689">+371 25 972 689</a><a href="/privatums/">Privātuma politika</a><span>© 2026 Henrix Band</span></p>
 </footer>
 </body>
 </html>

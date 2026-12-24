@@ -14,9 +14,13 @@ Static site for Henrix Band, served by GitHub Pages (Settings → Pages → Sour
 ## Enquiry form
 Submissions go through [FormSubmit](https://formsubmit.co) to henrixband@gmail.com (`action` on `<form id="enquiry">`; JS posts to the `/ajax/` endpoint, without JS the browser posts normally). The first submission triggers a one-time activation email — click "Activate Form" in it. `https://formsubmit.co` is allowed in the CSP `connect-src` / `form-action`.
 
-Each enquiry from the main and service pages also carries `Lapa` (page path), `Valoda` and any `utm_*` tags in the page address. They are read when the form is sent; nothing is stored in the browser, so UTM tags are lost if the visitor moves to another page first.
+`assets/form.js` is the form logic of all ten pages (hooks: `data-enquiry`, `data-err`, `data-status`, `data-sent`, `data-again`). It rejects past dates and phone numbers with fewer than 7 digits, blocks double sending, gives up after 30 s and keeps the entered data when sending fails.
+
+Each enquiry also carries `Programma`, `Lapa` (page the form was sent from), `Valoda`, `Pieteikuma nr.` (the same number on two e-mails = one enquiry sent twice) and, if the visitor came with `utm_*` tags, those tags and `Sākotnējā lapa` (first page). Nothing is stored in the browser: `form.js` adds the tags and `landing=` to the links between our pages, so they are kept until the visitor closes the page or types an address.
+
+`privatums/index.html` ↔ `en/privacy/index.html` — privacy policy (`noindex`, not in the sitemap or `seo_check.py`). Update both when the form, its services or the way YouTube loads changes.
 
 ## To finish
 - **Analytics**: add the script and its origin to the CSP `script-src` / `connect-src`.
 - Update `lastmod` in `sitemap.xml` when content changes.
-- After changing `assets/*.css` or `assets/*.js`, bump the `?v=` on their `<link>`/`<script>` tags (index.html, en/index.html, 404.html, the six service pages, alternative/index.html, en/alternative/index.html) so browsers drop the cached copy.
+- After changing `assets/*.css` or `assets/*.js`, bump the `?v=` on their `<link>`/`<script>` tags (index.html, en/index.html, 404.html, the six service pages, alternative/index.html, en/alternative/index.html, the two privacy pages) so browsers drop the cached copy.
