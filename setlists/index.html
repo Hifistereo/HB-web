@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="lv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://formsubmit.co; form-action 'self' https://formsubmit.co; base-uri 'self'; object-src 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Izveidojiet savu setlistu — Henrix Band</title>
+<meta name="description" content="Izvēlieties dziesmas savam pasākumam, un lapa ieteiks, kādā secībā tās spēlēt.">
+<!-- test phase: reachable by link only -->
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0A0A14">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="stylesheet" href="/assets/styles.css?v=20261222b">
+<link rel="stylesheet" href="/assets/setlists.css?v=20261224a">
+<script src="/assets/setlist-songs.js?v=20261224a" defer></script>
+<script src="/assets/setlist-engine.js?v=20261224a" defer></script>
+<script src="/assets/setlists.js?v=20261224a" defer></script>
+</head>
+<body class="sl">
+<a class="skip" href="#saturs">Pāriet uz saturu</a>
+<header class="sl-head wrap">
+  <a class="brand" href="/" aria-label="Henrix Band — uz sākumu"><span class="wordmark">Henri<span class="x">x</span> <span id="brand-name">Band</span></span></a>
+  <span class="sl-test">Testa versija</span>
+</header>
+
+<main id="saturs" class="wrap">
+  <h1 class="display sl-title">Izveidojiet savu setlistu</h1>
+  <p class="lead sl-intro">Atzīmējiet dziesmas, kuras noteikti gribat dzirdēt. Pārējās piemeklēsim no grupas repertuāra un sakārtosim tā, lai vakars iet uz augšu.</p>
+  <noscript><p class="sl-warn">Šai lapai vajadzīgs JavaScript. Vēlmes varat atsūtīt arī uz henrixband@gmail.com.</p></noscript>
+
+  <section aria-labelledby="h-opt">
+    <h2 class="display" id="h-opt">Vakars</h2>
+    <div class="sl-opts" id="opts">
+      <fieldset><legend>Programma</legend><div class="sl-seg">
+        <label><input type="radio" name="prog" value="B"><span>Henrix Band</span></label>
+        <label><input type="radio" name="prog" value="A"><span>Henrix Alternative</span></label></div></fieldset>
+      <fieldset><legend>Cik setu (~50 min katrs)</legend><div class="sl-seg">
+        <label><input type="radio" name="sets" value="1"><span>1</span></label>
+        <label><input type="radio" name="sets" value="2"><span>2</span></label>
+        <label id="set3"><input type="radio" name="sets" value="3"><span>3</span></label></div></fieldset>
+      <fieldset><legend>Vakara gaita</legend><div class="sl-seg">
+        <label><input type="radio" name="mood" value="dinner"><span>Sākumā mierīgi</span></label>
+        <label><input type="radio" name="mood" value="dance"><span>Uzreiz dejas</span></label></div></fieldset>
+      <fieldset><legend>Valoda</legend><div class="sl-seg">
+        <label><input type="radio" name="lang" value="mix"><span>Pusi uz pusi</span></label>
+        <label><input type="radio" name="lang" value="lv"><span>Vairāk latviešu</span></label>
+        <label><input type="radio" name="lang" value="en"><span>Vairāk ārzemju</span></label>
+        <label><input type="radio" name="lang" value="only"><span>Tikai ārzemju</span></label></div></fieldset>
+    </div>
+  </section>
+
+  <div class="sl-cols">
+    <section aria-labelledby="h-songs" id="dziesmas">
+      <h2 class="display" id="h-songs">Dziesmas</h2>
+      <p class="sl-count" id="count" aria-live="polite"></p>
+      <label class="sr-only" for="q">Meklēt dziesmu vai izpildītāju</label>
+      <input class="sl-in" id="q" type="search" placeholder="Meklēt dziesmu vai izpildītāju" autocomplete="off">
+      <div class="sl-chips" id="chips" role="group" aria-label="Filtrs"></div>
+      <ul class="sl-songs" id="songs"></ul>
+      <button type="button" class="link-line" id="more">Rādīt visas</button>
+      <form class="sl-own" id="own-form">
+        <label for="own">Neatradāt savu dziesmu?</label>
+        <div><input class="sl-in" id="own" type="text" maxlength="100" placeholder="Nosaukums un izpildītājs" autocomplete="off"><button class="btn btn-ghost" type="submit">Pievienot</button></div>
+        <p>Ierakstiet to šeit. Vai varam to sagatavot, atbildēsim atsevišķi (pēc vienošanās).</p>
+        <ul id="own-list"></ul>
+      </form>
+    </section>
+
+    <section aria-labelledby="h-set" id="setlists" tabindex="-1">
+      <h2 class="display" id="h-set">Ieteiktais setlists</h2>
+      <p class="sl-note">Šis ir ieteikums. Gala secību grupa pielāgo pasākumam un publikai.</p>
+      <div class="sl-tools">
+        <button type="button" class="btn btn-ghost" id="again">Cits variants</button>
+        <button type="button" class="btn btn-ghost" id="undo" disabled>Atsaukt</button>
+        <button type="button" class="btn btn-ghost" id="reset">Sākt no jauna</button>
+      </div>
+      <div id="warn" aria-live="polite"></div>
+      <div id="sets"></div>
+      <div class="sl-tools">
+        <button type="button" class="btn btn-ghost" id="copy">Kopēt sarakstu</button>
+        <button type="button" class="btn btn-ghost" id="link">Kopēt saiti</button>
+      </div>
+      <p class="sl-msg" id="msg" role="status"></p>
+    </section>
+  </div>
+
+  <section class="sl-send" id="nosutit" aria-labelledby="h-send">
+    <h2 class="display" id="h-send">Nosūtīt grupai</h2>
+    <form id="send" action="https://formsubmit.co/henrixband@gmail.com" method="POST" novalidate>
+      <input type="hidden" name="_subject" value="Setlista vēlmes">
+      <input type="hidden" name="_template" value="table">
+      <input type="hidden" name="Valoda" value="LV">
+      <input type="hidden" name="Lapa" value="/setlists/">
+      <div class="sl-fields">
+        <label>Vārds<input class="sl-in" type="text" name="Kontaktpersona" id="f-name" autocomplete="name" aria-describedby="e-name"><span class="f-err" id="e-name"></span></label>
+        <label>E-pasts<input class="sl-in" type="email" name="email" id="f-email" autocomplete="email" aria-describedby="e-contact"><span class="f-err" id="e-contact"></span></label>
+        <label>Tālrunis<input class="sl-in" type="tel" name="Tālrunis" id="f-tel" autocomplete="tel" aria-describedby="e-contact"></label>
+        <label>Datums<input class="sl-in" type="date" name="Datums" id="f-date"></label>
+        <label>Pasākums<select class="sl-in" name="Pasākums" id="f-type"><option value="">izvēlieties</option><option>Kāzas</option><option>Privāta ballīte</option><option>Jubileja</option><option>Uzņēmuma pasākums</option><option>Jaungada balle</option><option>Ziemassvētku balle</option><option>Cits</option></select></label>
+        <label class="wide">Piezīmes<textarea class="sl-in" name="Piezīmes" id="f-note" rows="3"></textarea></label>
+      </div>
+      <label class="hp" aria-hidden="true">Neaizpildīt<input type="text" name="_honey" tabindex="-1" autocomplete="off"></label>
+      <button type="submit" class="btn btn-primary">Nosūtīt setlistu</button>
+      <p class="sl-msg" id="f-status" role="alert"></p>
+      <p class="f-privacy sl-privacy">Setlistu nosūtām ar FormSubmit starpniecību, un jūsu datus izmantojam tikai, lai atbildētu. Dziesmu izvēle glabājas tikai jūsu pārlūkā.</p>
+    </form>
+    <div id="sent" tabindex="-1" hidden><p class="display sl-sent">Paldies, saņēmām!</p><p class="lead">Apskatīsim jūsu izvēli un sazināsimies par programmu.</p></div>
+  </section>
+</main>
+<nav class="sl-bar" aria-label="Ātrā pāreja"><span id="bar-count"></span><a class="btn btn-primary" id="bar-go" href="#setlists">Skatīt setlistu</a></nav>
+</body>
+</html>
