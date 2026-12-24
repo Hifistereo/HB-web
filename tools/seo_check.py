@@ -103,10 +103,11 @@ PAGES = {"index.html": (SITE, "lv"), "en/index.html": (SITE + "en/", "en"),
          "kazam/index.html": (SITE + "kazam/", "lv"), "en/weddings/index.html": (SITE + "en/weddings/", "en"),
          "korporativajiem-pasakumiem/index.html": (SITE + "korporativajiem-pasakumiem/", "lv"),
          "en/corporate-events/index.html": (SITE + "en/corporate-events/", "en"),
-         "duets/index.html": (SITE + "duets/", "lv"), "en/duo/index.html": (SITE + "en/duo/", "en")}
+         "duets/index.html": (SITE + "duets/", "lv"), "en/duo/index.html": (SITE + "en/duo/", "en"),
+         "sastavi/index.html": (SITE + "sastavi/", "lv"), "en/line-ups/index.html": (SITE + "en/line-ups/", "en")}
 # service landing pages: these JSON-LD types are required (error), the breadcrumb and FAQ must match the visible ones
 SERVICE = ("kazam/index.html", "en/weddings/index.html", "korporativajiem-pasakumiem/index.html", "en/corporate-events/index.html",
-           "duets/index.html", "en/duo/index.html")
+           "duets/index.html", "en/duo/index.html", "sastavi/index.html", "en/line-ups/index.html")
 SERVICE_TYPES = ("WebPage", "Service", "BreadcrumbList", "FAQPage")
 # sub-pages: own JSON-LD types
 SINGLE = {"alternative/index.html": ("WebPage", "Service"), "en/alternative/index.html": ("WebPage", "Service"),
@@ -120,7 +121,9 @@ PAIRS = {("index.html", "en/index.html"): {"lv": SITE, "en": SITE + "en/", "x-de
          ("korporativajiem-pasakumiem/index.html", "en/corporate-events/index.html"):
              {"lv": SITE + "korporativajiem-pasakumiem/", "en": SITE + "en/corporate-events/", "x-default": SITE + "korporativajiem-pasakumiem/"},
          ("duets/index.html", "en/duo/index.html"):
-             {"lv": SITE + "duets/", "en": SITE + "en/duo/", "x-default": SITE + "duets/"}}
+             {"lv": SITE + "duets/", "en": SITE + "en/duo/", "x-default": SITE + "duets/"},
+         ("sastavi/index.html", "en/line-ups/index.html"):
+             {"lv": SITE + "sastavi/", "en": SITE + "en/line-ups/", "x-default": SITE + "sastavi/"}}
 HREFLANG_OF = {page: alts for pair, alts in PAIRS.items() for page in pair}
 
 

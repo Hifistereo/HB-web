@@ -32,8 +32,8 @@
 <link rel="preload" as="image" href="/assets/img/wedding-singer-1600.webp" imagesrcset="/assets/img/wedding-singer-800.webp 800w, /assets/img/wedding-singer-1600.webp 1600w" imagesizes="100vw" fetchpriority="high">
 <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/BarlowCondensed-600-latin.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/Barlow-400-latin.woff2" crossorigin>
-<link rel="stylesheet" href="/assets/styles.css?v=20261224b">
-<script src="/assets/main.js?v=20261224a" defer></script>
+<link rel="stylesheet" href="/assets/styles.css?v=20261224c">
+<script src="/assets/main.js?v=20261224b" defer></script>
 <script src="/assets/track.js?v=20261224a" defer></script>
 <script src="/assets/form.js?v=20261224b" defer></script>
 <script defer src="https://cloud.umami.is/script.js" data-website-id="011085de-a5b9-4957-abdb-9c01ca7a439e" data-domains="henrix.lv"></script>
@@ -239,6 +239,22 @@
   </div>
 </section>
 
+<section id="video" class="video-sec" aria-label="Henrix Band video">
+  <div class="wrap">
+    <div class="vid-col" data-reveal>
+      <div class="vid" id="vid" data-video="click">
+        <img src="/assets/img/band-stage-1502.webp" srcset="/assets/img/band-stage-800.webp 800w, /assets/img/band-stage-1502.webp 1502w" sizes="(max-width:1440px) 100vw, 1296px" width="1502" height="1007" alt="" loading="lazy" decoding="async">
+        <div class="scrim" aria-hidden="true"></div>
+        <button type="button" aria-pressed="false" aria-label="Atskaņot Henrix Band video ar skaņu">
+          <span class="play" aria-hidden="true"><span class="disc"><span class="tri"></span></span><span class="hint">Atskaņot</span></span>
+          <span class="cap"><span>Video</span><span>Noskatieties, kā tas izskatās dzīvē</span></span>
+        </button>
+      </div>
+      <a class="vid-yt" href="https://www.youtube.com/watch?v=CZxHxjbiefg" target="_blank" rel="noopener">Atvērt YouTube</a>
+    </div>
+  </div>
+</section>
+
 <section aria-label="Īsumā">
   <ul class="facts">
     <li data-reveal data-reveal-delay="0"><span class="bar bg-essential" aria-hidden="true"></span><strong>2–5</strong><span>mūziķi, sastāvu izvēlaties jūs</span></li>
@@ -280,44 +296,45 @@
     <div class="sec-label" data-reveal><span class="num">02</span><span class="eyebrow muted">Sastāvi</span></div>
     <h2 id="sastavi-h" class="h-xl" data-reveal>Kuru sastāvu izvēlēties kāzām</h2>
     <div class="lu-grid">
-      <div class="lu" data-reveal data-reveal-delay="0">
+      <div class="lu rec" data-reveal data-reveal-delay="0">
+        <span class="bar bg-full" aria-hidden="true"></span>
+        <span class="n tx-full">5</span>
+        <h3>Henrix Full Experience <span class="rec-tag">Iesakām</span></h3>
+        <p>Kāzām, kurās gribat pilnu deju laukumu. Visa grupa un mūsu pilnākā skaņa.</p>
+        <a class="btn bg-full book" href="#pieteikt" data-tier="full">Pieteikt Full Experience</a>
+      </div>
+      <div class="lu" data-reveal data-reveal-delay="60">
+        <span class="bar bg-live" aria-hidden="true"></span>
+        <span class="n tx-live">4</span>
+        <h3>Henrix Live+</h3>
+        <p>Kāzām, kurās ir mazāk vietas vai viesu, bet gribas arī padejot.</p>
+        <a class="btn bg-live book" href="#pieteikt" data-tier="live">Pieteikt Live+</a>
+      </div>
+      <div class="lu" data-reveal data-reveal-delay="120">
         <span class="bar bg-essential" aria-hidden="true"></span>
         <span class="n tx-essential">3</span>
         <h3>Henrix Essential</h3>
         <p>Kāzu vakariņām un nelielam viesu lokam. Neprasa lielu skatuvi.</p>
         <a class="btn bg-essential book" href="#pieteikt" data-tier="essential">Pieteikt Essential</a>
       </div>
-      <div class="lu" data-reveal data-reveal-delay="60">
-        <span class="bar bg-live" aria-hidden="true"></span>
-        <span class="n tx-live">4</span>
-        <h3>Henrix Live+</h3>
-        <p>Kāzām, kurās vajag gan mierīgu vakara sākumu, gan pilnu deju laukumu.</p>
-        <a class="btn bg-live book" href="#pieteikt" data-tier="live">Pieteikt Live+</a>
-      </div>
-      <div class="lu" data-reveal data-reveal-delay="120">
-        <span class="bar bg-full" aria-hidden="true"></span>
-        <span class="n tx-full">5</span>
-        <h3>Henrix Full Experience</h3>
-        <p>Lielām kāzām, kurās grupa ir viena no galvenajām vakara daļām.</p>
-        <a class="btn bg-full book" href="#pieteikt" data-tier="full">Pieteikt Full Experience</a>
-      </div>
     </div>
-    <p class="lead svc-more" data-reveal>Mazākam lokam ir arī <a href="/duets/">duets</a> (no 800 € ar tehniku). Dziesmu piemēri ir <a href="/#repertuars">repertuāra izlasē</a>. Ja vēlaties vairāk roka, vienā vakarā var apvienot arī <a href="/alternative/">Henrix Alternative</a> dziesmas. Rīkojat uzņēmuma vakaru? Skatiet lapu <a href="/korporativajiem-pasakumiem/">par uzņēmumu pasākumiem</a>.</p>
+    <p class="lead svc-more" data-reveal>Sastāvu atšķirības skatiet <a href="/sastavi/">sastāvu lapā</a>. Mazākam lokam ir arī <a href="/duets/">duets</a> (no 800 € ar tehniku). Dziesmu piemēri ir <a href="/#repertuars">repertuāra izlasē</a>. Rīkojat uzņēmuma vakaru? Skatiet lapu <a href="/korporativajiem-pasakumiem/">par uzņēmumu pasākumiem</a>.</p>
   </div>
 </section>
 
-<section id="video" class="video-sec" aria-label="Henrix Band video">
+<section id="alternative" class="altb" aria-labelledby="alternative-h">
+  <img src="/assets/img/alt-hero-stage-1024.webp" srcset="/assets/img/alt-hero-stage-640.webp 640w, /assets/img/alt-hero-stage-1024.webp 1024w" sizes="(max-width: 860px) 100vw, 60vw" width="1024" height="637" alt="Henrix Alternative uz skatuves sarkanā gaismā un dūmos, publika ar paceltām rokām" loading="lazy" decoding="async">
   <div class="wrap">
-    <div class="vid-col" data-reveal>
-      <div class="vid" id="vid" data-video="click">
-        <img src="/assets/img/band-stage-1502.webp" srcset="/assets/img/band-stage-800.webp 800w, /assets/img/band-stage-1502.webp 1502w" sizes="(max-width:1440px) 100vw, 1296px" width="1502" height="1007" alt="" loading="lazy" decoding="async">
-        <div class="scrim" aria-hidden="true"></div>
-        <button type="button" aria-pressed="false" aria-label="Atskaņot Henrix Band video ar skaņu">
-          <span class="play" aria-hidden="true"><span class="disc"><span class="tri"></span></span><span class="hint">Atskaņot</span></span>
-          <span class="cap"><span>Video</span><span>Noskatieties, kā tas izskatās dzīvē</span></span>
-        </button>
-      </div>
-      <a class="vid-yt" href="https://www.youtube.com/watch?v=CZxHxjbiefg" target="_blank" rel="noopener">Atvērt YouTube</a>
+    <p class="eyebrow" data-reveal>Henrix Alternative</p>
+    <h2 id="alternative-h" class="h-xl" data-reveal>Kāzas ar roku?</h2>
+    <p class="lead" data-reveal>Henrix Alternative dziesmas var iekļaut kāzu ballē vai izvēlēties visam vakaram.</p>
+    <ul data-reveal>
+      <li><h3>Kārtīgs roks</h3><p>Rokkoncerts ar skaļām ģitārām: 90. un 00. gadu alternatīvais roks un citas enerģiskas dziesmas.</p></li>
+      <li><h3>Pieskaņots pasākumam</h3><p>Ja vajag, izvēlamies popsīgākas un mierīgākas dziesmas, lai mūzika iederas jūsu vakarā.</p></li>
+    </ul>
+    <div class="ln-cta" data-reveal>
+      <a class="btn btn-alt" href="/alternative/#rezervet">Rezervēt Alternative</a>
+      <a class="btn btn-ghost" href="/alternative/">Vairāk par Alternative</a>
     </div>
   </div>
 </section>
