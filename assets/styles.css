@@ -326,8 +326,8 @@ legend{padding:0;margin-bottom:14px}
 .f-tier.essential:has(input:checked){border-color:var(--cyan)}.f-tier.essential input:checked{border-color:var(--cyan);background:var(--cyan)}
 .f-tier.live:has(input:checked){border-color:var(--violet)}.f-tier.live input:checked{border-color:var(--violet);background:var(--violet)}
 .f-tier.full:has(input:checked){border-color:var(--magenta)}.f-tier.full input:checked{border-color:var(--magenta);background:var(--magenta)}
-.f-tier.help:has(input:checked){border-color:var(--ink-200)}.f-tier.help input:checked{border-color:var(--ink-200);background:var(--ink-200)}
-.f-tier.help .t-name{color:var(--ink-50)}
+.f-tier.help:has(input:checked),.f-tier.duo:has(input:checked){border-color:var(--ink-200)}.f-tier.help input:checked,.f-tier.duo input:checked{border-color:var(--ink-200);background:var(--ink-200)}
+.f-tier.help .t-name,.f-tier.duo .t-name{color:var(--ink-50)}
 .f-contact{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:clamp(16px,2vw,32px)}
 .f-contact label{display:flex;flex-direction:column;gap:8px}
 .f-contact .f-in{padding:10px 0;min-height:48px}
