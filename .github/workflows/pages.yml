@@ -35,3 +35,12 @@ jobs:
           path: _site
       - id: deployment
         uses: actions/deploy-pages@v4
+      # IndexNow: tells Bing and other participating engines which pages to recrawl. The key is public by design.
+      - name: Notify IndexNow
+        continue-on-error: true
+        run: |
+          key=1ccfe30be6a008ec5381b6d6ea31564b
+          curl -fsS --retry 5 --retry-delay 10 --retry-all-errors "https://henrix.lv/$key.txt" | grep -qx "$key"
+          grep -o '<loc>[^<]*' sitemap.xml | sed 's/<loc>//' \
+            | jq -Rn --arg key "$key" '{host: "henrix.lv", key: $key, keyLocation: "https://henrix.lv/\($key).txt", urlList: [inputs]}' \
+            | curl -fsS -H 'Content-Type: application/json; charset=utf-8' -d @- https://api.indexnow.org/indexnow
