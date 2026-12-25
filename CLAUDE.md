@@ -8,6 +8,7 @@ Static one-page site for Henrix Band (Latvian live cover band). See README.md fo
 - Client reviews (`#atsauksmes` on the main page and `/kazam/` + EN): real quotes supplied by the band. Keep the Latvian verbatim (cuts marked […]), EN is a translation. The figure "96 % iesaka · 22 vērtējumi" is on all four pages and in `llms.txt`; update it everywhere. No Review/AggregateRating JSON-LD (Google does not allow self-hosted reviews of your own organisation).
 - Sales focus: Henrix Full Experience (5 musicians, marked "Iesakām") and Henrix Alternative come first everywhere; 2–4 musicians are the smaller option. Don't list instruments for the 3- and 4-musician line-ups.
 - Line-ups: the main page shows only a compact row per line-up; details live on `/sastavi/` + `/en/line-ups/`. Don't grow the main-page section back.
+- Social links: always the same `.soc` row (Instagram, Facebook, TikTok, YouTube, in this order) in the contact section, mobile menu and footer. WhatsApp belongs with e-mail and phone, not in that row.
 - CSP is a `<meta>` tag in `index.html`/`404.html`; new third-party origins must be added there.
 - Run `python3 tools/seo_check.py` after editing `index.html`, `robots.txt`, `sitemap.xml` or `llms.txt` (CI runs it too).
 - Project skills: `henrix-seo` (search), `henrix-geo` (AI search / llms.txt), `henrix-analytics` (tracking).
