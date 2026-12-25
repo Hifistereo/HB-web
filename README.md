@@ -21,7 +21,10 @@ Each enquiry also carries `Programma`, `Lapa` (page the form was sent from), `Va
 `privatums/index.html` ↔ `en/privacy/index.html` — privacy policy (`noindex`, not in the sitemap or `seo_check.py`). Update both when the form, its services or the way YouTube loads changes.
 
 ## Visit statistics
-[Umami Cloud](https://cloud.umami.is) (EU region, free Hobby plan: data kept 6 months; no cookies, so no consent banner). The tag is in the `<head>` of the twelve content pages, the two privacy pages and `404.html`; `data-domains` keeps local copies out of the statistics. `cloud.umami.is` (script) and `gateway.umami.is` (data) are in the CSP `script-src` / `connect-src`. `assets/track.js` adds events: `enquiry_submit`, `enquiry_error`, `contact_click` (phone/email and place), `lineup_select`, `video_play`. Never add form contents to events. UTM tags stay in the address between pages (see above), so enquiries can be filtered by campaign.
+[Umami Cloud](https://cloud.umami.is) (EU region, free Hobby plan: data kept 6 months; no cookies, so no consent banner). The tag is in the `<head>` of the twelve content pages, the two privacy pages and `404.html`; `data-domains` keeps local copies out of the statistics. `cloud.umami.is` (script) and `gateway.umami.is` (data) are in the CSP `script-src` / `connect-src`. `assets/track.js` adds events: `enquiry_submit`, `enquiry_error`, `contact_click` (phone/email/whatsapp and place), `instagram_profile_click` / `facebook_profile_click` (place), `lineup_select`, `video_play`. Never add form contents to events. UTM tags stay in the address between pages (see above), so enquiries can be filtered by campaign.
+
+## Instagram
+WhatsApp, Instagram and Facebook links are in the contact section and the mobile menu of all twelve pages (plain links, no Meta scripts). Next step, not built yet: a gallery on the main page made at deploy time from our own posts tagged `#henrixlive`. First run **Actions → Instagram check** (`.github/workflows/instagram-check.yml`, `tools/instagram_check.py`): it needs the Actions secret `IG_TOKEN` (Instagram Professional account, permission `instagram_business_basic`), prints only yes/no and counts, and tells whether refreshing the 60-day token keeps the same token. Never put the token in the repository.
 
 ## To finish
 - Update `lastmod` in `sitemap.xml` when content changes.

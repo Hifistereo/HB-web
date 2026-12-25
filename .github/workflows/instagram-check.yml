@@ -1,0 +1,20 @@
+name: Instagram check
+
+# Manual, read-only test of the IG_TOKEN secret before the gallery is built. Prints only yes/no and counts.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - run: python3 tools/instagram_check.py
+        env:
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}

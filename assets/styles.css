@@ -122,6 +122,9 @@ h1,h2,h3{margin:0}
 .mob-menu nav a span{font:500 15px/1 var(--font-display);color:var(--cyan);width:24px}
 .mob-cta{display:flex;flex-direction:column;gap:12px;margin-top:40px}
 .mob-menu .btn{min-height:56px}
+.mob-soc{display:flex;gap:6px;margin:20px 0 0 -11px}
+.mob-soc a{display:grid;place-items:center;width:44px;height:44px;color:var(--ink-50)}
+.mob-soc a:hover{color:var(--cyan)}
 .mob-menu .mob-alt{align-self:flex-start;margin-top:28px;font:600 28px/1 var(--font-display);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-50);text-decoration:none;padding:8px 0;border-bottom:2px solid #F0281E}
 .mob-menu .mob-alt span{color:#F0281E}
 .mob-menu .mob-alt:hover{color:var(--ink-50)}
@@ -315,6 +318,9 @@ html.narrow .song-cols .song-col:not(.cur){display:none}
 .direct{display:flex;flex-wrap:wrap;gap:8px 28px;margin-top:20px;font:400 17px/1.5 var(--font-body)}
 .direct a{color:var(--ink-50);text-decoration:none;border-bottom:1px solid var(--cyan);padding-bottom:2px}
 .direct a:hover{color:var(--cyan)}
+.direct-soc{display:flex;flex-wrap:wrap;align-items:center;gap:0 24px;margin-top:10px;font:400 17px/1.5 var(--font-body)}
+.direct-soc a{display:inline-flex;align-items:center;gap:10px;min-width:44px;min-height:44px;color:var(--ink-50);text-decoration:none;transition:color .2s var(--ease)}
+.direct-soc a:hover{color:var(--cyan)}
 form.enquiry{scroll-margin-top:96px;margin-top:clamp(40px,5vw,64px);display:flex;flex-direction:column;gap:clamp(28px,3vw,40px)}
 .f-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:10px}
 .f-card{position:relative;background:var(--ink-800);padding:22px 20px 16px;display:flex;flex-direction:column;gap:10px;cursor:text}
