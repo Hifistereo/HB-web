@@ -160,7 +160,7 @@ section[id]{scroll-margin-top:72px}
 .r-clip-cap a{font-weight:700}
 @media (max-width:860px){
   .r-clip{position:relative;right:auto;bottom:auto;width:auto;flex-direction:row;align-items:flex-end;gap:18px;padding:0 var(--px) 64px;background:none;box-shadow:none}
-  .r-hero-body{padding-bottom:40px}
+  .r-hero-body:not(:last-child){padding-bottom:40px}
   .r-vid{flex:none;width:132px}
   .r-vid .play{left:10px;bottom:10px}
   .r-vid .disc{width:36px;height:36px}
