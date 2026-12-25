@@ -127,6 +127,18 @@ PAIRS = {("index.html", "en/index.html"): {"lv": SITE, "en": SITE + "en/", "x-de
 HREFLANG_OF = {page: alts for pair, alts in PAIRS.items() for page in pair}
 
 
+# the same social row in the contact section, mobile menu and footer of every page
+SOCIAL = ["https://www.instagram.com/henrixband/", "https://www.facebook.com/Henrixband/",
+          "https://www.tiktok.com/@henrixband", "https://www.youtube.com/@henrixgrupa"]
+
+
+def check_social(name, src):
+    for place in ("direct-soc", "mob-soc", "foot-social"):
+        rows = re.findall(rf'<(\w+) class="soc {place}"[^>]*>(.*?)</\1>', src, re.S)
+        if len(rows) != 1 or re.findall(r'<a href="([^"]+)"', rows[0][1]) != SOCIAL:
+            errors.append(f"{name}: .{place} must be one row with Instagram, Facebook, TikTok, YouTube in this order")
+
+
 def ld_urls(node):
     """every @id / url value in a JSON-LD tree"""
     if isinstance(node, dict):
@@ -222,6 +234,7 @@ def check_page(path):
         if src and not src.startswith(("http", "data:")) and not (ROOT / src.lstrip("/")).exists():
             errors.append(f"{name}: image not found: {src}")
 
+    check_social(name, path.read_text(encoding="utf-8"))
     if not p.jsonld:
         errors.append(f"{name}: no JSON-LD structured data")
     for block in p.jsonld:

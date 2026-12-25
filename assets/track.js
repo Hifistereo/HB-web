@@ -14,11 +14,11 @@
     var href = el.getAttribute('href') || '';
     var place = el.closest('header') ? 'header' : el.closest('.mob-menu') ? 'menu' : el.closest('footer') ? 'footer' : 'page';
     var contact = /^tel:/.test(href) ? 'phone' : /^mailto:/.test(href) ? 'email' : /^https:\/\/wa\.me\//.test(href) ? 'whatsapp' : '';
-    var social = /^https:\/\/www\.(instagram|facebook)\.com\/henrixband\/$/i.exec(href);
+    var social = /^https:\/\/www\.(instagram|facebook|tiktok|youtube)\.com\/@?henrix(?:band|grupa)\/?$/i.exec(href);
     if (contact) {
       track('contact_click', { type: contact, place: place });
     } else if (social) {
-      track(social[1] + '_profile_click', { place: place }); // instagram_profile_click, facebook_profile_click
+      track(social[1] + '_profile_click', { place: place }); // instagram_, facebook_, tiktok_ or youtube_profile_click
     } else if (el.dataset.tier) { // line-up rows, hero strip and "Pieteikt …" buttons
       track('lineup_select', { lineup: el.dataset.tier, action: el.classList.contains('book') ? 'book' : 'view' });
     } else if (!played && el.closest('#vid, #alt-vid')) { // first click only; the muted background loop is not counted
