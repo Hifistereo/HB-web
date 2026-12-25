@@ -21,7 +21,7 @@
       track(social[1] + '_profile_click', { place: place }); // instagram_, facebook_, tiktok_ or youtube_profile_click
     } else if (el.dataset.tier) { // line-up rows, hero strip and "Pieteikt …" buttons
       track('lineup_select', { lineup: el.dataset.tier, action: el.classList.contains('book') ? 'book' : 'view' });
-    } else if (!played && el.closest('#vid, #alt-vid')) { // first click only; the muted background loop is not counted
+    } else if (!played && el.closest('#vid')) { // first click only; the muted background loop is not counted
       played = true; track('video_play');
     }
   }, true);

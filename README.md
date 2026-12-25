@@ -26,6 +26,11 @@ Each enquiry also carries `Programma`, `Lapa` (page the form was sent from), `Va
 ## Instagram
 The contact section, mobile menu and footer of all twelve pages show the same row of four icons: Instagram, Facebook, TikTok, YouTube (`.soc`; plain links, no third-party scripts; `seo_check.py` fails if a row differs). WhatsApp is a contact, next to e-mail and phone. Next step, not built yet: a gallery on the main page made at deploy time from our own posts tagged `#henrixlive`. First run **Actions → Instagram check** (`.github/workflows/instagram-check.yml`, `tools/instagram_check.py`): it needs the Actions secret `IG_TOKEN` (Instagram Professional account, permission `instagram_business_basic`), prints only yes/no and counts, and tells whether refreshing the 60-day token keeps the same token. Never put the token in the repository.
 
+## Publishing
+Every push to `main` runs `pages.yml`: `tools/seo_check.py` (an error stops the deploy) → deploy → `tools/live_check.py` (sitemap pages, `robots.txt` and `llms.txt` online are the ones just published; internal files are not on the site) → IndexNow. If the live check fails the run turns red and IndexNow is skipped, but the new version stays online: fix it with a new commit or re-run. Actions are pinned to commit SHAs; Dependabot proposes updates once a month.
+
+**The GitHub repository is public.** `CLAUDE.md`, `tools/` and `_source/` are kept off henrix.lv, but anyone can read them on GitHub. Never commit price calculations, client data, contracts, passwords or API keys; tokens belong in Actions secrets.
+
 ## To finish
 - Update `lastmod` in `sitemap.xml` when content changes.
 - After changing `assets/*.css` or `assets/*.js`, bump the `?v=` on their `<link>`/`<script>` tags (index.html, en/index.html, 404.html, the eight service pages, alternative/index.html, en/alternative/index.html, the two privacy pages) so browsers drop the cached copy.

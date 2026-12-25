@@ -167,8 +167,13 @@ def check_service(name, p, graph, src):
     seen = [(t, SITE.rstrip("/") + h if h else PAGES[name][0]) for t, h in p.crumbs]
     if not seen or ld != seen:
         errors.append(f"{name}: visible breadcrumb {seen} does not match BreadcrumbList {ld}")
+    check_faq(name, by_type, src)
+
+
+def check_faq(name, by_type, src):
+    """visible FAQ == FAQPage; a "more about…" link after the last sentence of an answer is left out of the comparison"""
     ld = [(q["name"], q["acceptedAnswer"]["text"]) for q in by_type.get("FAQPage", {}).get("mainEntity", [])]
-    seen = [(plain(q), plain(a)) for q, a in re.findall(r"<summary><h3>(.*?)</h3></summary>\s*<p>(.*?)</p>", src, re.S)]
+    seen = [(plain(q), plain(re.sub(r"(?<=[.!?]) <a [^>]*>[^<]*</a>$", "", a.strip()))) for q, a in re.findall(r"<summary><h3>(.*?)</h3></summary>\s*<p>(.*?)</p>", src, re.S)]
     if not seen or ld != seen:
         errors.append(f"{name}: visible FAQ does not match FAQPage JSON-LD")
 
@@ -256,6 +261,8 @@ def check_page(path):
         if name not in SINGLE and "FAQPage" not in types:
             warnings.append(f"{name}: no FAQPage JSON-LD (helps AI answers / rich results)")
 
+        if name not in SINGLE:
+            check_faq(name, {n.get("@type"): n for n in data.get("@graph", [data])}, path.read_text(encoding="utf-8"))
         if name in SERVICE:
             check_service(name, p, data.get("@graph", [data]), path.read_text(encoding="utf-8"))
 

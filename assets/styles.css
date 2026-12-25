@@ -12,13 +12,21 @@
 @font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:500;font-display:swap;src:url('fonts/BarlowCondensed-500-latin.woff2') format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
 @font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:600;font-display:swap;src:url('fonts/BarlowCondensed-600-latin-ext.woff2') format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;}
 @font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:600;font-display:swap;src:url('fonts/BarlowCondensed-600-latin.woff2') format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
+/* system fonts resized to Barlow's metrics, so that the text does not jump when the web fonts arrive (CLS).
+   unicode-range leaves out → and other signs Barlow lacks: they keep coming from the next font in the list */
+@font-face{font-family:'Barlow Fallback';font-weight:300;src:local('Arial'),local('ArialMT'),local('Liberation Sans'),local('Roboto');size-adjust:94.7%;ascent-override:105.6%;descent-override:21.1%;line-gap-override:0%;unicode-range:U+0000-024F,U+2010-203A,U+20AC}
+@font-face{font-family:'Barlow Fallback';font-weight:400;src:local('Arial'),local('ArialMT'),local('Liberation Sans'),local('Roboto');size-adjust:95.4%;ascent-override:104.8%;descent-override:21.0%;line-gap-override:0%;unicode-range:U+0000-024F,U+2010-203A,U+20AC}
+@font-face{font-family:'Barlow Fallback';font-weight:500;src:local('Arial'),local('ArialMT'),local('Liberation Sans'),local('Roboto');size-adjust:96.4%;ascent-override:103.8%;descent-override:20.8%;line-gap-override:0%;unicode-range:U+0000-024F,U+2010-203A,U+20AC}
+@font-face{font-family:'Barlow Fallback';font-weight:700;src:local('Arial Bold'),local('Arial-BoldMT'),local('Liberation Sans Bold'),local('Roboto Bold'),local('Roboto-Bold');size-adjust:91.8%;ascent-override:108.9%;descent-override:21.8%;line-gap-override:0%;unicode-range:U+0000-024F,U+2010-203A,U+20AC}
+@font-face{font-family:'Barlow Condensed Fallback';font-weight:500;src:local('Arial'),local('ArialMT'),local('Liberation Sans'),local('Roboto');size-adjust:77.8%;ascent-override:128.5%;descent-override:25.7%;line-gap-override:0%;unicode-range:U+0000-024F,U+2010-203A,U+20AC}
+@font-face{font-family:'Barlow Condensed Fallback';font-weight:600;src:local('Arial Bold'),local('Arial-BoldMT'),local('Liberation Sans Bold'),local('Roboto Bold'),local('Roboto-Bold');size-adjust:74.1%;ascent-override:134.9%;descent-override:27.0%;line-gap-override:0%;unicode-range:U+0000-024F,U+2010-203A,U+20AC}
 
 :root{
   --ink-950:#06060E;--ink-900:#0A0A14;--ink-800:#131429;--ink-700:#1C1D36;--ink-600:#2F2E40;--ink-500:#3A3950;--ink-400:#6E6D80;
   --ink-300:#9C9BAE;--ink-200:#B9B8C8;--ink-100:#DCDBE6;--ink-50:#F2F1F8;
   --cyan:#3DC6D9;--cyan-400:#5ACFDF;--violet:#6A4FF6;--violet-400:#8F7DF5;--purple:#9B4FE0;--magenta:#D941C8;--magenta-400:#E06ACF;
-  --font-display:'Barlow Condensed','Arial Narrow',sans-serif;
-  --font-body:'Barlow','Helvetica Neue',Arial,sans-serif;
+  --font-display:'Barlow Condensed','Barlow Condensed Fallback','Arial Narrow',sans-serif;
+  --font-body:'Barlow','Barlow Fallback','Helvetica Neue',Arial,sans-serif;
   --ease:cubic-bezier(.22,.61,.36,1);
   --gx:clamp(20px,5vw,72px);
   color-scheme:dark;
