@@ -1,4 +1,4 @@
-// Henrix Band — enquiry form (FormSubmit) and campaign tags. Shared by all ten LV/EN pages; also loaded by the privacy pages
+// Henrix Band — enquiry form (FormSubmit) and campaign tags. Shared by all twelve LV/EN pages; also loaded by the privacy pages
 // so that campaign tags survive a visit there. Without JS the form posts normally and native validation applies.
 // Hooks: form[data-enquiry], [data-err="date|name|contact|phone"], [data-status], [data-sent], [data-sent-name], [data-sent-date], [data-again].
 (function () {

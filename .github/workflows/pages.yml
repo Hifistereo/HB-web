@@ -21,24 +21,31 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0 # seo_check.py compares sitemap dates with the git history
+      - name: SEO check (errors stop the deploy)
+        run: python3 tools/seo_check.py
       - name: Collect published files (design source and repo docs stay private)
         run: |
           mkdir _site
           rsync -a --exclude '.git' --exclude '.github' --exclude '_source' --exclude '_site' \
             --exclude 'README.md' --exclude '_config.yml' \
-            --exclude 'CLAUDE.md' --exclude '.claude' --exclude 'tools' ./ _site/
+            --exclude 'CLAUDE.md' --exclude '.claude' --exclude 'tools' --exclude 'assets/audio/README.txt' ./ _site/
           ls -la _site
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
+      - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
         with:
           # unique per attempt: a re-run keeps the old artifact, and deploy-pages fails if two share a name
           name: github-pages-${{ github.run_attempt }}
           path: _site
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
         with:
           artifact_name: github-pages-${{ github.run_attempt }}
+      - name: Check the published site
+        run: python3 tools/live_check.py _site 660
       # IndexNow: tells Bing and other participating engines which pages to recrawl. The key is public by design.
       - name: Notify IndexNow
         continue-on-error: true
