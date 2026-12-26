@@ -1,5 +1,5 @@
-// Henrix Band — henrix.lv. Vanilla port of the Claude Design component logic in
-// _source/Henrix Band Website.dc.html — timings, thresholds and states mirror it 1:1.
+// Henrix Band — henrix.lv. Vanilla port of the Claude Design component logic:
+// timings, thresholds and states mirror it 1:1.
 // Shared by the main page and the service pages (/kazam/ …): every section below is optional,
 // so a page may leave out any component (video, quote, hero) without breaking the rest. The enquiry form is in form.js.
 (function () {
